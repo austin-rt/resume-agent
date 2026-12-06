@@ -134,6 +134,13 @@ test("hybrid search follows the reranker even when all its scores are negative",
   assert.equal(top.relevance, 1);
 });
 
+test("a reranked search with one candidate reports it as fully relevant", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, { score: async (_q: string, docs: string[]) => docs.map(() => -9) });
+  await store.saveEntry({ kind: "bullet", text: "only one" });
+  const [hit] = await store.searchLibrary({ queries: ["only one"] });
+  assert.equal(hit.relevance, 1);
+});
+
 test("hybrid search with only blank queries returns nothing", async () => {
   const store = createStore(await openLocalDb(), fakeEmbedder, null);
   await store.saveEntry({ kind: "bullet", text: "anything" });

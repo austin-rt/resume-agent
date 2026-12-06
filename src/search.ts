@@ -83,8 +83,8 @@ export async function hybridSearch(sql: Sql, embedder: Embedder, reranker: Reran
     const raw = docs.map((_, i) => Math.max(...perQuery.map((scores) => scores[i])));
     // Cross-encoder logits are often all negative, so scale them across this pool rather than squashing each one.
     const lo = Math.min(...raw);
-    const span = Math.max(...raw) - lo || 1;
-    relevance = raw.map((r) => (r - lo) / span);
+    const span = Math.max(...raw) - lo;
+    relevance = raw.map((r) => (span ? (r - lo) / span : 1));
   } else {
     const top = fused[0][1];
     relevance = fused.map(([, score]) => score / top);
