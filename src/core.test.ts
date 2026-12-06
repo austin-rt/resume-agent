@@ -1,0 +1,220 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { EMBEDDING_DIMS, openLocalDb } from "./db.js";
+import type { Embedder } from "./models.js";
+import { mmr, rrf } from "./rank.js";
+import { bm25 } from "./search.js";
+import { createStore } from "./store.js";
+import { checkTimeline } from "./timeline.js";
+
+/** Bag-of-words hashed into the embedding size: deterministic, no model download. */
+const fakeEmbedder: Embedder = {
+  async embed(texts) {
+    return texts.map((t) => {
+      const v = new Array(EMBEDDING_DIMS).fill(0);
+      for (const w of t.toLowerCase().match(/[a-z]+/g) ?? []) {
+        let h = 0;
+        for (const c of w) h = (h * 31 + c.charCodeAt(0)) % EMBEDDING_DIMS;
+        v[h] += 1;
+      }
+      v[0] += 0.001;
+      return v;
+    });
+  },
+};
+
+test("rrf rewards items ranked high in several lists over one list's top item", () => {
+  const scores = rrf([["a", "b"], ["b", "c"]]);
+  assert.ok(scores.get("b")! > scores.get("a")!);
+  assert.ok(scores.get("a")! > scores.get("c")!);
+});
+
+test("mmr skips a near-duplicate of an item already picked", () => {
+  const picked = mmr([
+    { id: "a", relevance: 1, embedding: [1, 0] },
+    { id: "a-copy", relevance: 0.95, embedding: [1, 0.01] },
+    { id: "b", relevance: 0.6, embedding: [0, 1] },
+  ], 2);
+  assert.deepEqual(picked.map((p) => p.id), ["a", "b"]);
+});
+
+test("timeline reports uncovered months", () => {
+  const r = checkTimeline([
+    { label: "A", start: "2023-01", end: "2023-03", fullTime: true },
+    { label: "B", start: "2023-06", fullTime: true },
+  ], "2023-08");
+  assert.deepEqual(r.gaps, ["2023-04", "2023-05"]);
+  assert.equal(r.ok, false);
+});
+
+test("timeline allows a one-month full-time handover but not a longer overlap", () => {
+  const handover = checkTimeline([
+    { label: "A", start: "2023-01", end: "2023-06", fullTime: true },
+    { label: "B", start: "2023-06", fullTime: true },
+  ], "2023-08");
+  assert.equal(handover.ok, true);
+  const overlap = checkTimeline([
+    { label: "A", start: "2023-01", end: "2023-08", fullTime: true },
+    { label: "B", start: "2023-06", fullTime: true },
+  ], "2023-08");
+  assert.deepEqual(overlap.fullTimeOverlap, ["2023-06", "2023-07", "2023-08"]);
+});
+
+test("timeline flags a month showing three roles", () => {
+  const r = checkTimeline([
+    { label: "A", start: "2023-01", fullTime: true },
+    { label: "B", start: "2023-01", fullTime: false },
+    { label: "C", start: "2023-02", fullTime: false },
+  ], "2023-02");
+  assert.deepEqual(r.crowded, ["2023-02"]);
+});
+
+test("bm25 ranks the rare matching term above a common one", async () => {
+  const sql = await openLocalDb();
+  const store = createStore(sql, fakeEmbedder, null, "me");
+  // Without the rare-term weight, the doubled common term would outrank the single rare one.
+  for (const text of ["react react dashboard", "react forms", "react tables", "graphql gateway"]) await store.saveEntry({ kind: "bullet", text });
+  const ids = await bm25(sql, { table: "entries", where: "owner = $1", params: ["me"], queries: [], limit: 3 }, "react graphql", 3);
+  const [first] = await store.getEntries([ids[0]]);
+  assert.equal(first.text, "graphql gateway");
+});
+
+test("one owner never sees another owner's entries", async () => {
+  const sql = await openLocalDb();
+  const mine = createStore(sql, fakeEmbedder, null, "me");
+  const theirs = createStore(sql, fakeEmbedder, null, "them");
+  const { id } = await theirs.saveEntry({ kind: "bullet", text: "checkout rebuild" });
+  assert.deepEqual(await mine.searchLibrary({ queries: ["checkout rebuild"] }), []);
+  assert.deepEqual(await mine.getEntries([id]), []);
+  await assert.rejects(mine.saveEntry({ id, kind: "bullet", text: "taken over" }));
+});
+
+test("library_get returns entries in the order asked for", async () => {
+  const sql = await openLocalDb();
+  const store = createStore(sql, fakeEmbedder, null);
+  const a = await store.saveEntry({ kind: "bullet", text: "first" });
+  const b = await store.saveEntry({ kind: "bullet", text: "second" });
+  assert.deepEqual((await store.getEntries([b.id, a.id])).map((e) => e.text), ["second", "first"]);
+});
+
+test("updating an application changes only the fields given", async () => {
+  const sql = await openLocalDb();
+  const store = createStore(sql, fakeEmbedder, null);
+  const { id } = await store.saveApplication({ company: "Globex", role: "Engineer", listing: "the listing" });
+  await store.saveApplication({ id, status: "applied" });
+  const app = await store.getApplication(id);
+  assert.equal(app?.status, "applied");
+  assert.equal(app?.listing, "the listing");
+});
+
+test("re-adding evidence with the same reference refreshes it instead of duplicating", async () => {
+  const sql = await openLocalDb();
+  const store = createStore(sql, fakeEmbedder, null);
+  const item = { source_type: "commit", source_ref: "repo@abc", title: "old title" };
+  await store.addEvidence([item]);
+  await store.addEvidence([{ ...item, title: "new title" }]);
+  const { rows } = await sql.query<{ title: string }>("select title from evidence");
+  assert.deepEqual(rows.map((r) => r.title), ["new title"]);
+});
+
+test("a new application without company and role is refused", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await assert.rejects(store.saveApplication({ listing: "only a listing" }), /needs company and role/);
+});
+
+test("hybrid search follows the reranker even when all its scores are negative", async () => {
+  const sql = await openLocalDb();
+  // Prefers whichever text contains "pick", with every score below zero like a real cross-encoder's.
+  const reranker = { score: async (_q: string, docs: string[]) => docs.map((d) => (d.includes("pick") ? -2 : -9)) };
+  const store = createStore(sql, fakeEmbedder, reranker);
+  await store.saveEntry({ kind: "bullet", text: "checkout rebuild checkout" });
+  const { id } = await store.saveEntry({ kind: "bullet", text: "checkout pick" });
+  const [top] = await store.searchLibrary({ queries: ["checkout"], limit: 1 });
+  assert.equal(top.id, id);
+  assert.equal(top.relevance, 1);
+});
+
+test("hybrid search with only blank queries returns nothing", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await store.saveEntry({ kind: "bullet", text: "anything" });
+  assert.deepEqual(await store.searchLibrary({ queries: ["  "] }), []);
+});
+
+test("an entry is found by its role's title and organization, not only its own words", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  const role = await store.saveRole({ org: "Initech", titles: ["Staff Engineer"], start_month: "2020-01", employment: "full-time" });
+  const { id } = await store.saveEntry({ role_id: role.id, kind: "bullet", text: "shipped billing" });
+  // Without the role's words in its index, this one would win on "billing" alone.
+  await store.saveEntry({ kind: "bullet", text: "billing billing" });
+  const [hit] = await store.searchLibrary({ queries: ["Initech billing"] });
+  assert.equal(hit.id, id);
+});
+
+test("an entry naming an unknown role is refused", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await assert.rejects(store.saveEntry({ role_id: "missing", kind: "bullet", text: "x" }), /No role missing/);
+});
+
+test("one owner cannot update another owner's role", async () => {
+  const sql = await openLocalDb();
+  const theirs = await createStore(sql, fakeEmbedder, null, "them").saveRole({ org: "A", titles: ["T"], start_month: "2020-01", employment: "full-time" });
+  const mine = createStore(sql, fakeEmbedder, null, "me");
+  await assert.rejects(mine.saveRole({ ...theirs, org: "Hijacked" }));
+  assert.deepEqual(await mine.listRoles(), []);
+});
+
+test("profile updates merge, replacing only the keys given", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await store.updateProfile({ name: "Sam", pay_floor: 80000 });
+  await store.updateProfile({ pay_floor: 90000 });
+  assert.deepEqual(await store.getProfile(), { name: "Sam", pay_floor: 90000 });
+});
+
+test("the library index filters by status", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await store.saveEntry({ kind: "bullet", text: "draft one" });
+  const { id } = await store.saveEntry({ kind: "bullet", text: "approved one", status: "confirmed" });
+  assert.deepEqual((await store.libraryIndex({ status: "confirmed" })).map((e) => e.id), [id]);
+});
+
+test("evidence search keeps to the source types and dates asked for", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await store.addEvidence([
+    { source_type: "commit", source_ref: "1", title: "checkout fix", occurred_at: "2024-01-10" },
+    { source_type: "email", source_ref: "2", title: "checkout fix", occurred_at: "2024-01-10" },
+    { source_type: "commit", source_ref: "3", title: "checkout fix", occurred_at: "2022-01-10" },
+  ]);
+  const hits = await store.searchEvidence({ queries: ["checkout fix"], source_types: ["commit"], from: "2023-01-01" });
+  const items = await store.getEvidence(hits.map((h) => h.id));
+  assert.deepEqual(items.map((i) => i.source_ref), ["1"]);
+});
+
+test("timeline treats an open role as running to today and rejects a malformed month", () => {
+  assert.deepEqual(checkTimeline([{ label: "A", start: "2023-01", end: "2023-02", fullTime: true }], "2023-04").gaps, ["2023-03", "2023-04"]);
+  assert.equal(checkTimeline([], "2023-04").ok, true);
+  assert.throws(() => checkTimeline([{ label: "A", start: "Jan 2023", fullTime: true }], "2023-04"), /YYYY-MM/);
+});
+
+test("deleting removes only the owner's own entry", async () => {
+  const sql = await openLocalDb();
+  const { id } = await createStore(sql, fakeEmbedder, null, "them").saveEntry({ kind: "bullet", text: "theirs" });
+  assert.equal(await createStore(sql, fakeEmbedder, null, "me").deleteEntry(id), false);
+  assert.equal(await createStore(sql, fakeEmbedder, null, "them").deleteEntry(id), true);
+});
+
+test("the tracker lists only the owner's applications", async () => {
+  const sql = await openLocalDb();
+  await createStore(sql, fakeEmbedder, null, "them").saveApplication({ company: "A", role: "R" });
+  const mine = createStore(sql, fakeEmbedder, null, "me");
+  await mine.saveApplication({ company: "B", role: "R" });
+  assert.deepEqual((await mine.listApplications()).map((a) => a.company), ["B"]);
+});
+
+test("mmr treats an item with no embedding as unlike everything", () => {
+  const picked = mmr([
+    { id: "a", relevance: 1, embedding: [1, 0] },
+    { id: "none", relevance: 0.5, embedding: [] },
+    { id: "same-as-a", relevance: 0.4, embedding: [1, 0] },
+  ], 2);
+  assert.deepEqual(picked.map((p) => p.id), ["a", "none"]);
+});

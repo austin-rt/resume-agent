@@ -1,0 +1,58 @@
+{
+  "name": "@austin-rt/resume-agent",
+  "version": "0.1.0",
+  "description": "An agent layer for building truthful, tailored resumes: skills, agents and an MCP server with a searchable experience library.",
+  "keywords": [
+    "agent-skills",
+    "claude-code-plugin",
+    "mcp",
+    "mcp-server",
+    "resume",
+    "rag"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "resume-agent-mcp": "dist/mcp.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./skills/*": "./skills/*",
+    "./agents/*": "./agents/*"
+  },
+  "files": [
+    "dist/",
+    "skills/",
+    "agents/",
+    "AGENTS.md",
+    "CREDITS.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test dist/**/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-pgvector": "^0.1.1",
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
