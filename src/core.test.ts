@@ -228,6 +228,19 @@ test("deleting a role keeps its entries, detached, and never touches another own
   assert.equal(entry.role_id, null);
 });
 
+test("updating a role changes only the fields sent", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  const role = await store.saveRole({ org: "A", titles: ["T"], start_month: "2022-03", employment: "full-time" });
+  const updated = await store.saveRole({ id: role.id, context: "Retail, team of six" });
+  assert.equal(updated.start_month, "2022-03");
+  assert.equal(updated.context, "Retail, team of six");
+});
+
+test("a new role without org, titles and employment is refused", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await assert.rejects(store.saveRole({ org: "A", titles: [] , employment: "full-time" }), /needs org, titles and employment/);
+});
+
 test("mmr treats an item with no embedding as unlike everything", () => {
   const picked = mmr([
     { id: "a", relevance: 1, embedding: [1, 0] },

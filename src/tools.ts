@@ -21,15 +21,15 @@ export function registerTools(server: McpServer, store: Store, outputDir: string
   }, async ({ patch }) => json(await store.updateProfile(patch)));
 
   server.registerTool("role_save", {
-    description: "Create a role (a job, contract, client engagement, co-founder role or education), or update it when id is given. titles[0] is the exact title held; later items are variants the person approved.",
+    description: "Create a role (a job, contract, client engagement, co-founder role or education), or update it when id is given: an update changes only the fields sent. titles[0] is the exact title held; later items are variants the person approved.",
     inputSchema: {
       id: z.string().optional(),
-      org: z.string(),
-      titles: z.array(z.string()).min(1),
+      org: z.string().optional().describe("Required to create"),
+      titles: z.array(z.string()).min(1).optional().describe("Required to create"),
       start_month: month.nullable().optional().describe("Leave empty only when no source gives a date. Never estimate one"),
       end_month: month.nullable().optional().describe("Empty while the role is current"),
       location: z.string().nullable().optional(),
-      employment: z.string().describe("full-time, part-time, contract, freelance, co-founder, volunteer or education"),
+      employment: z.string().optional().describe("Required to create: full-time, part-time, contract, freelance, co-founder, volunteer or education"),
       context: z.string().nullable().optional().describe("One line on the organization and team"),
     },
   }, async (role) => json(await store.saveRole(role)));

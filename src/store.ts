@@ -6,16 +6,17 @@ import { hybridSearch } from "./search.js";
 export const ENTRY_KINDS = ["bullet", "story", "project", "summary", "skill", "education"] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 
+/** org, titles and employment are required to create a role; an update sends only what changes. */
 export interface Role {
   id?: string;
-  org: string;
+  org?: string;
   /** The exact title first, then any variants the person approved. */
-  titles: string[];
+  titles?: string[];
   /** Empty only when the source gives no date, such as a degree listed without years. */
   start_month?: string | null;
   end_month?: string | null;
   location?: string | null;
-  employment: string;
+  employment?: string;
   context?: string | null;
 }
 
@@ -60,6 +61,8 @@ export interface Application {
   follow_up?: string | null;
 }
 
+const ROLE_FIELDS = ["org", "titles", "start_month", "end_month", "location", "employment", "context"] as const;
+
 const APPLICATION_FIELDS = [
   "company", "role", "url", "listing", "analysis", "resume_md", "resume_html", "cover_letter",
   "notes", "status", "fit", "verdict", "method", "follow_up",
@@ -95,18 +98,25 @@ export function createStore(sql: Sql, embedder: Embedder, reranker: Reranker | n
       return rows[0].data;
     },
 
+    /** Creates a role, or updates only the fields given when `id` is set. */
     async saveRole(role: Role): Promise<Role> {
-      const id = role.id ?? randomUUID();
+      const columns = "id, org, titles, start_month, end_month, location, employment, context";
+      const given = ROLE_FIELDS.filter((f) => role[f] !== undefined);
+      if (role.id) {
+        const { rows } = await sql.query<Role>(
+          `update roles set ${given.map((f, i) => `${f} = $${i + 3}`).concat("id = id").join(", ")}
+           where id = $1 and owner = $2 returning ${columns}`,
+          [role.id, owner, ...given.map((f) => role[f])],
+        );
+        if (!rows[0]) throw new Error(`No role ${role.id}`);
+        return rows[0];
+      }
+      if (!role.org || !role.titles?.length || !role.employment) throw new Error("A new role needs org, titles and employment.");
       const { rows } = await sql.query<Role>(
-        `insert into roles (id, owner, org, titles, start_month, end_month, location, employment, context)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         on conflict (id) do update set org = $3, titles = $4, start_month = $5, end_month = $6,
-           location = $7, employment = $8, context = $9
-         where roles.owner = $2
-         returning id, org, titles, start_month, end_month, location, employment, context`,
-        [id, owner, role.org, role.titles, role.start_month ?? null, role.end_month ?? null, role.location ?? null, role.employment, role.context ?? null],
+        `insert into roles (id, owner, ${given.join(", ")}) values ($1, $2, ${given.map((_, i) => `$${i + 3}`).join(", ")})
+         returning ${columns}`,
+        [randomUUID(), owner, ...given.map((f) => role[f])],
       );
-      if (!rows[0]) throw new Error(`No role ${id}`);
       return rows[0];
     },
 
