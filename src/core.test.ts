@@ -217,6 +217,17 @@ test("the tracker lists only the owner's applications", async () => {
   assert.deepEqual((await mine.listApplications()).map((a) => a.company), ["B"]);
 });
 
+test("deleting a role keeps its entries, detached, and never touches another owner's role", async () => {
+  const sql = await openLocalDb();
+  const store = createStore(sql, fakeEmbedder, null, "me");
+  const role = await store.saveRole({ org: "A", titles: ["T"], employment: "education" });
+  const { id } = await store.saveEntry({ role_id: role.id, kind: "education", text: "B.S." });
+  assert.equal(await createStore(sql, fakeEmbedder, null, "them").deleteRole(role.id!), false);
+  assert.equal(await store.deleteRole(role.id!), true);
+  const [entry] = await store.getEntries([id]);
+  assert.equal(entry.role_id, null);
+});
+
 test("mmr treats an item with no embedding as unlike everything", () => {
   const picked = mmr([
     { id: "a", relevance: 1, embedding: [1, 0] },

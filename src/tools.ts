@@ -26,7 +26,7 @@ export function registerTools(server: McpServer, store: Store, outputDir: string
       id: z.string().optional(),
       org: z.string(),
       titles: z.array(z.string()).min(1),
-      start_month: month,
+      start_month: month.nullable().optional().describe("Leave empty only when no source gives a date. Never estimate one"),
       end_month: month.nullable().optional().describe("Empty while the role is current"),
       location: z.string().nullable().optional(),
       employment: z.string().describe("full-time, part-time, contract, freelance, co-founder, volunteer or education"),
@@ -38,6 +38,11 @@ export function registerTools(server: McpServer, store: Store, outputDir: string
     description: "List every role, newest first.",
     inputSchema: {},
   }, async () => json(await store.listRoles()));
+
+  server.registerTool("role_delete", {
+    description: "Delete a role. Its library entries stay, detached from it. Only when the person asks.",
+    inputSchema: { id: z.string() },
+  }, async ({ id }) => json({ deleted: await store.deleteRole(id) }));
 
   server.registerTool("library_index", {
     description: "A short line per library entry (id, role, kind, message, tags, status) without its full text. Use it to see what the library holds before searching or fetching.",

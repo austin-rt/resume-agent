@@ -23,7 +23,7 @@ create table if not exists roles (
   owner text not null,
   org text not null,
   titles text[] not null,
-  start_month text not null,
+  start_month text,
   end_month text,
   location text,
   employment text not null,

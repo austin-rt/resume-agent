@@ -1,6 +1,6 @@
 # Install
 
-Node.js 20 or later must be on your PATH: the MCP server runs with `npx -y @austin-rt/resume-agent`.
+Node.js 22 or later must be on your PATH: the MCP server runs with `npx -y @austin-rt/resume-agent`.
 
 ## Claude Code
 

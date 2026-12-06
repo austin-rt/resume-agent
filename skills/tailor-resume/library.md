@@ -5,7 +5,7 @@ The library is the only source a resume is built from. It lives in the `resume-a
 ## Build it the first time
 
 1. **Collect what exists.** Ask for the user's resumes (files, pasted text or a LinkedIn export), and any evidence they want gathered from their work (`resume-evidence`). Read every resume.
-2. **Save the roles** with `role_save`: organization, the exact title held first, start and end month, location, employment type, one line of context. One role per job, contract, client engagement, founder role and education entry.
+2. **Save the roles** with `role_save`: organization, the exact title held first, start and end month, location, employment type, one line of context. A date no source gives stays empty and goes on the list of questions in step 4. Never estimate one. One role per job, contract, client engagement, founder role and education entry.
 3. **Save the entries** with `library_save` as drafts: each distinct bullet once, with the files it came from as its source. Merge near-duplicates across resume versions. Where two versions disagree on a number, keep both as drafts and ask which is right.
 4. **Ask what is missing**, in one message: end dates, roles newer than the newest resume, anything listed as current that has ended, and the two or three things they are proudest of in each role (`interview.md`).
 5. **Ask for preferences once** and save them with `profile_update`: target roles, pay floor, remote or location, start window, roles to avoid. Also name, contact details and the education line for the resume header.
@@ -19,7 +19,7 @@ The library is the only source a resume is built from. It lives in the `resume-a
 | `text` | The confirmed wording |
 | `message` | The one thing this entry tells a reader, written before the wording (`write.md`, Write the bullets). No two entries in a role share one |
 | `tags` | Short and reused across entries: react, typescript, performance, a11y, design-system, testing, mentoring, leadership, cross-functional |
-| `numbers` | confirmed, estimate or none: whether a number may be used as is |
+| `numbers` | none when the text has no number. A number from a resume or from evidence is estimate until the user confirms it, then confirmed |
 | `source` | Where the fact came from: a resume file, a repository and dates, an interview and its date |
 | `status` | draft until the user approves the wording, then confirmed |
 

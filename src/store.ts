@@ -11,7 +11,8 @@ export interface Role {
   org: string;
   /** The exact title first, then any variants the person approved. */
   titles: string[];
-  start_month: string;
+  /** Empty only when the source gives no date, such as a degree listed without years. */
+  start_month?: string | null;
   end_month?: string | null;
   location?: string | null;
   employment: string;
@@ -103,7 +104,7 @@ export function createStore(sql: Sql, embedder: Embedder, reranker: Reranker | n
            location = $7, employment = $8, context = $9
          where roles.owner = $2
          returning id, org, titles, start_month, end_month, location, employment, context`,
-        [id, owner, role.org, role.titles, role.start_month, role.end_month ?? null, role.location ?? null, role.employment, role.context ?? null],
+        [id, owner, role.org, role.titles, role.start_month ?? null, role.end_month ?? null, role.location ?? null, role.employment, role.context ?? null],
       );
       if (!rows[0]) throw new Error(`No role ${id}`);
       return rows[0];
@@ -112,10 +113,16 @@ export function createStore(sql: Sql, embedder: Embedder, reranker: Reranker | n
     async listRoles(): Promise<Role[]> {
       const { rows } = await sql.query<Role>(
         `select id, org, titles, start_month, end_month, location, employment, context
-         from roles where owner = $1 order by start_month desc`,
+         from roles where owner = $1 order by start_month desc nulls last`,
         [owner],
       );
       return rows;
+    },
+
+    /** Deletes a role. Its entries stay in the library, detached from it. */
+    async deleteRole(id: string): Promise<boolean> {
+      const { rows } = await sql.query("delete from roles where owner = $1 and id = $2 returning id", [owner, id]);
+      return rows.length > 0;
     },
 
     async saveEntry(entry: Entry): Promise<{ id: string }> {
