@@ -1,0 +1,12 @@
+{
+  "name": "resume-agent",
+  "version": "0.1.0",
+  "description": "Truthful, tailored resumes from a searchable library of your confirmed experience.",
+  "contextFileName": "AGENTS.md",
+  "mcpServers": {
+    "resume-agent": {
+      "command": "npx",
+      "args": ["-y", "@austin-rt/resume-agent@0.1.0"]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "resume-agent",
+  "description": "Truthful, tailored resumes from a searchable library of your confirmed experience: decode a listing, score fit, interview for gaps, write an ATS-safe resume and PDF, and track applications.",
+  "version": "0.1.0",
+  "author": { "name": "Austin Taylor", "url": "https://github.com/austin-rt" },
+  "homepage": "https://github.com/austin-rt/resume-agent",
+  "repository": "https://github.com/austin-rt/resume-agent",
+  "license": "MIT",
+  "keywords": ["resume", "job-search", "mcp", "rag"],
+  "skills": "skills/",
+  "mcpServers": ".mcp.json"
+}

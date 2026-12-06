@@ -1,0 +1,57 @@
+---
+name: tailor-resume
+description: Tailor a fresh resume, and optionally a cover letter, to one job listing or a small batch of listings, built only from the user's confirmed experience. Decodes what the listing really asks for, scores fit, gives an apply-or-skip verdict, interviews the user to surface experience their resumes leave out, writes an ATS-safe resume and PDF, and tracks the application. Use whenever the user pastes or links a job listing, or says "tailor my resume", "should I apply", "resume for this job", "cover letter for this", "how well do I match", "batch these jobs", "/tailor-resume". Also use to build or update the experience library.
+---
+
+Every resume is assembled from one experience library of facts the user has confirmed. Tailoring selects, orders and rewords those facts for the listing. It never adds a fact the user has not confirmed.
+
+## Tools
+
+The `resume-agent` MCP server holds everything. Never keep the library in a file or in memory between steps.
+
+| Tool | Use |
+|---|---|
+| `profile_get`, `profile_update` | Name, contact details, education line, preferences (target roles, pay floor, location, start window, roles to avoid) |
+| `role_save`, `role_list` | Each job, contract, client engagement, founder role or education entry, with exact titles and dates |
+| `library_index` | One short line per entry, to see what the library holds |
+| `library_search` | Hybrid search: one focused query per need |
+| `library_get` | The exact wording of the entries chosen. Every resume line is quoted from here |
+| `library_save` | Draft or confirmed entries |
+| `application_save`, `application_get`, `application_list` | One record per application, and the tracker |
+| `timeline_check` | Gaps and crowding in the roles a resume shows |
+| `pdf_render` | The PDF |
+
+This skill's `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md`, `library.md` and `template.html` hold the methods. Read the one a step names before doing that step.
+
+If `library_index` returns nothing, build the library first as `library.md` says, then continue.
+
+## Steps
+
+1. **Take the listing.** Text or a link. If a link will not load, ask for the text. Never reconstruct a listing from the company name. Save it with `application_save` (company, role, url, listing).
+2. **Decode it** (`decode.md`): what the hiring manager needs, must-haves, nice-to-haves, hidden signals, level and stage, red flags, and the exact keywords.
+3. **Score the fit and give a verdict** (`fit.md`). Save the analysis, fit and verdict to the application and show the user a short version. Stop here if they say skip.
+4. **State the strategy before writing.** Three lead keywords, the one-line story the resume tells, which roles and entries lead, which shrink. Wait for the user's go.
+5. **Fill the gaps** (`interview.md`). For each must-have scored below full, ask the branching questions. A confirmed answer becomes a library entry with its source and date, saved as confirmed only after the user approves the wording.
+6. **Write the resume** (`write.md`). Save `resume_md` and `resume_html` to the application, then render the PDF. Show every changed line as a diff against the library entry it came from.
+7. **Check it** (`write.md`, Checks). Every check passes before the PDF is handed over. The `truth-checker` agent gives an independent read when one is available.
+8. **Cover letter, when asked** (`cover-letter.md`).
+9. **Log it.** Update the application's status, method and follow-up date. Save the stories and numbers most likely to be probed to its notes for interview prep.
+
+A request for one step only ("just decode this", "only the cover letter") runs that step and stops.
+
+## Batch of listings
+
+For 3 to 5 similar listings: decode and score each, then merge their gaps into one list ranked by how many listings share each gap (3 or more is high leverage, 2 is medium, 1 is low). Run the interview once over that list, highest leverage first, then write each resume. A listing sharing under about 40% of its must-haves with the others is tailored on its own.
+
+## Rules
+
+- **Truth.** Allowed: choosing, reordering and rephrasing confirmed facts, using the listing's terms where the fact matches, adding context to a vague line. Never: a skill the user lacks, a changed number, a title they did not hold, a stronger verb than the fact supports ("helped" does not become "led"), a certification they do not have. Organization names and dates stay exact.
+- **Quote, never recall.** Fetch each entry with `library_get` in the step that writes it. A long conversation gets summarized, and wording held from earlier steps drifts.
+- **Numbers.** Only numbers the user has confirmed. An estimate is written conservatively ("75+", "8-12") and listed under "Numbers to confirm" in the analysis until they confirm it. The user must be able to explain every number in an interview.
+- **No guesses presented as facts.** Company research names its source. An inference about the team or role says "inferred from the listing".
+- **Missing tools degrade, never block.** Without web access, decode from the listing alone. Without a browser for the PDF, hand over the HTML.
+- **Privacy.** Nothing from the library or profile goes into a web search query.
+
+## Credits
+
+Built from ideas in four open projects, rewritten in this skill's own words. `CREDITS.md` at the repository root names them and their licenses.

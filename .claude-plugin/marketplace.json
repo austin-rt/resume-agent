@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "resume-agent",
+  "description": "Truthful, tailored resumes from a searchable library of your confirmed experience.",
+  "owner": { "name": "Austin Taylor", "url": "https://github.com/austin-rt" },
+  "plugins": [
+    {
+      "name": "resume-agent",
+      "description": "Decode a listing, score fit, interview for gaps, write an ATS-safe resume and PDF, and track applications.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

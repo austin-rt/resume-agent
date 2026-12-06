@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "resume-agent": {
+      "command": "npx",
+      "args": ["-y", "@austin-rt/resume-agent@0.1.0"]
+    }
+  }
+}
