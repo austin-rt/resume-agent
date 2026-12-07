@@ -1,16 +1,74 @@
 # resume-agent
 
-An agent layer for writing truthful resumes tailored to each job listing. It installs into Claude Code, Codex, GitHub Copilot CLI, Gemini CLI and any agent that reads Agent Skills.
+An agent layer that writes a truthful resume for each job you apply to, built only from experience you have confirmed. It installs into Claude Code, Codex, GitHub Copilot CLI, Gemini CLI and any agent that reads [Agent Skills](https://github.com/agentskills/agentskills).
 
-- **Skills.** `tailor-resume` decodes a listing, scores your fit with an apply-or-skip verdict, interviews you for experience your resumes leave out, writes an ATS-safe resume and PDF, and tracks the application. `resume-evidence` mines your git history, pull requests, tickets, docs and messages for what you built and its impact.
-- **Agents.** `evidence-gatherer` pulls one source into the evidence store. `truth-checker` checks a finished resume against your library with no knowledge of how it was written.
-- **MCP server.** Your experience library, evidence and applications in a local Postgres database ([PGlite](https://pglite.dev)), searched with hybrid retrieval: BM25 keyword search plus embeddings, fused by reciprocal rank, reranked by a cross-encoder, and thinned of near-duplicates. The models run locally, so nothing about you leaves your machine and nothing costs money.
+## What it is
 
-Every resume line is quoted from an entry you approved. Nothing is invented, and no number appears that you have not confirmed.
+Three parts that install together:
+
+- **Skills.** The method your agent follows, written as plain markdown: how to read a job listing, score your fit, interview you for missing experience, choose and word each line, and check the result.
+- **Agents.** Two helpers your agent hands work to: one gathers evidence of your work from a single source, the other checks a finished resume for anything untrue.
+- **An MCP server.** A local database of your experience, your evidence and your applications, with the tools your agent uses to search and update it.
+
+Your own agent does the thinking, on the subscription or API key it already uses. The database and its search models run on your machine, so your resume data stays with you and the layer itself costs nothing to run.
+
+## What it does
+
+- **Builds your experience library** from your existing resumes, then asks for what they leave out: missing dates, newer roles, and what you are proudest of in each job. Every line stays a draft until you approve its wording.
+- **Gathers evidence of your work** (`resume-evidence`) from git history, pull requests, tickets, docs, email and chat you connect. It checks what actually shipped, finds real numbers, and writes it up as user-facing changes, bug impact, STAR stories, measured impact, delivery speed and more.
+- **Tailors a resume to each listing** (`tailor-resume`):
+  1. Decodes the listing: what the hiring manager needs, must-haves, nice-to-haves, hidden signals, level, red flags and exact keywords.
+  2. Scores your fit with a weighted formula and caps, then gives an apply-or-skip verdict with three reasons each way.
+  3. States the strategy and waits for your go.
+  4. Interviews you about each gap, and saves any new experience you confirm.
+  5. Writes the resume: which roles to show, which lines lead, a summary and skills in the listing's own words, every line traced to an entry you approved.
+  6. Checks it: no invented facts or numbers, exact titles and dates, keyword coverage, page count, and no employment gaps or overlapping jobs.
+  7. Prints an ATS-safe PDF, writes a cover letter when asked, and tracks the application.
+
+It never adds a skill you lack, changes a number, inflates a title or uses a stronger verb than the fact supports.
+
+## How it works
+
+```
+your agent ──follows──▶ skills (tailor-resume, resume-evidence)
+     │                        │
+     │ delegates              │ calls
+     ▼                        ▼
+agents (evidence-gatherer,   MCP server ──▶ local Postgres (PGlite + pgvector)
+        truth-checker)         │              in ~/.resume-agent
+                               └──▶ local models: embeddings + reranker
+```
+
+**Storage.** Everything lives in [PGlite](https://pglite.dev), Postgres compiled to WebAssembly, running inside Node with the [pgvector](https://github.com/pgvector/pgvector) extension. Every row carries an owner, so the same code can serve one person locally or many people from a hosted Postgres.
+
+**Retrieval.** The library and evidence are never pasted into the prompt whole. That would waste your agent's usage and invite it to blur facts together. Each step searches for what it needs:
+
+1. **Query per need.** The skill writes one query per must-have in the listing.
+2. **Keyword search.** [Okapi BM25](https://en.wikipedia.org/wiki/Okapi_BM25) over Postgres full-text vectors finds exact terms like a framework or a feature name.
+3. **Meaning search.** [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) embeddings find the same idea in different words.
+4. **Fusion.** [Reciprocal rank fusion](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) merges the two rankings by position.
+5. **Reranking.** The [ms-marco-MiniLM-L-6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2) cross-encoder scores the top candidates against every query.
+6. **Variety.** [Maximal marginal relevance](https://www.cs.cmu.edu/~jgc/publication/The_Use_MMR_Diversity_Based_LTMIR_1998.pdf) keeps near-duplicates from filling every slot.
+7. **Context.** Each entry is indexed with its role and organization, after Anthropic's [contextual retrieval](https://www.anthropic.com/news/contextual-retrieval), so "Initech" finds a bullet that never names it.
+
+The agent then fetches only the entries it chose, and quotes every resume line from that fetch, never from memory.
+
+**Tools.** The MCP server exposes 18 tools:
+
+| Area | Tools |
+|---|---|
+| Profile | `profile_get`, `profile_update` |
+| Roles | `role_save`, `role_list`, `role_delete` |
+| Library | `library_index`, `library_search`, `library_get`, `library_save`, `library_delete` |
+| Evidence | `evidence_add`, `evidence_search`, `evidence_get` |
+| Applications | `application_save`, `application_get`, `application_list` |
+| Checks and output | `timeline_check`, `pdf_render` |
 
 ## Install
 
-See [INSTALL.md](INSTALL.md). In Claude Code:
+Requires Node.js 22 or later. PDFs print through any installed Chrome, Chromium, Edge or Brave.
+
+**Claude Code**, as two separate prompts:
 
 ```
 /plugin marketplace add austin-rt/resume-agent
@@ -19,19 +77,50 @@ See [INSTALL.md](INSTALL.md). In Claude Code:
 /plugin install resume-agent@resume-agent
 ```
 
+**Codex**
+
+```bash
+codex plugin marketplace add austin-rt/resume-agent
+codex plugin add resume-agent@resume-agent
+```
+
+**GitHub Copilot CLI**
+
+```bash
+copilot plugin marketplace add austin-rt/resume-agent
+copilot plugin install resume-agent@resume-agent
+```
+
+**Gemini CLI**
+
+```bash
+gemini extensions install https://github.com/austin-rt/resume-agent
+```
+
+**Any other agent:** add the skills with `npx skills add austin-rt/resume-agent` ([skills CLI](https://github.com/vercel-labs/skills)), and add the MCP server to the agent's config:
+
+```json
+{ "mcpServers": { "resume-agent": { "command": "npx", "args": ["-y", "@austinrt/resume-agent"] } } }
+```
+
+[INSTALL.md](INSTALL.md) has the same steps per agent.
+
 ## Use
 
 1. "Build my experience library from my resumes," with the files attached or pasted.
-2. Optionally, "gather evidence of my work from these repositories."
-3. Paste a job listing.
+2. Optionally, "Gather evidence of my work from these repositories."
+3. Paste a job listing, or "Should I apply to this?"
 
-## Data
+## Data and privacy
 
-Stored in `~/.resume-agent` (set `RESUME_AGENT_HOME` to move it). The first search downloads two small models from Hugging Face, about 60 MB in all. Set `RESUME_AGENT_RERANK=off` to skip the reranker. PDFs print through any installed Chrome, Chromium, Edge or Brave (set `CHROME_PATH` for another location).
+- Stored in `~/.resume-agent`. Set `RESUME_AGENT_HOME` to move it.
+- The first search downloads the two models from Hugging Face, about 60 MB in all, and runs them locally from then on. Set `RESUME_AGENT_RERANK=off` to skip the reranker.
+- Set `CHROME_PATH` when your browser is somewhere unusual.
+- Nothing from your library goes into a web search query.
 
 ## Use it in an app
 
-The package exports the store, search and tools without MCP, so a web app can serve many people from one Postgres database:
+The npm package [`@austinrt/resume-agent`](https://www.npmjs.com/package/@austinrt/resume-agent) exports the store, search and tools without MCP, so a web app can serve many people from one Postgres database:
 
 ```ts
 import { createStore, localEmbedder, localReranker, SCHEMA } from "@austinrt/resume-agent";
@@ -40,8 +129,42 @@ const store = createStore(sql, localEmbedder(), localReranker(), userId);
 const hits = await store.searchLibrary({ queries: ["React performance work"], status: "confirmed" });
 ```
 
-`sql` is any client with `query(text, params)` and `exec(text)`. Apply `SCHEMA` once (it needs the `vector` extension). The skills ship in the package under `skills/`.
+`sql` is any client with `query(text, params)` and `exec(text)`. Apply `SCHEMA` once: it needs the `vector` extension. The skills ship in the package under `skills/`.
+
+## Develop
+
+```bash
+npm install
+npm test
+```
+
+`npm test` compiles with TypeScript and runs `node --test`. [AGENTS.md](AGENTS.md) maps the source.
+
+## Built on
+
+**Method.** The skills are written in their own words from ideas in these projects ([CREDITS.md](CREDITS.md) has the details and license notices):
+
+| Project | License | Ideas taken |
+|---|---|---|
+| [varunr89/resume-tailoring-skill](https://github.com/varunr89/resume-tailoring-skill) | MIT | The experience library, the branching interview for undocumented experience, truth-preserving rules, a shared gap list for a batch of listings |
+| [Paramchoudhary/ResumeSkills](https://github.com/Paramchoudhary/ResumeSkills) | MIT | Keyword coverage, required and preferred cues, the technical bullet shape, estimates flagged for confirmation, cover letter structure, the application tracker |
+| [yanliudesign/job-description-skill](https://github.com/yanliudesign/job-description-skill) | None stated | The layered listing decode, phrase and signal tables, the weighted fit score with caps and bands, gaps kept apart from risks, three reasons not to apply |
+| [javiera-vasquez/claude-code-job-tailor](https://github.com/javiera-vasquez/claude-code-job-tailor) | CC BY-NC 4.0 | Weighted focus areas, choosing lines by tag against those weights, the lead-with and downplay plan, title and summary variants per focus. Ideas only: no text is copied |
+
+**Packaging.** The plugin layout across agents follows [ponytail](https://github.com/DietrichGebert/ponytail).
+
+**Libraries and models.**
+
+| Package | Used for |
+|---|---|
+| [@electric-sql/pglite](https://github.com/electric-sql/pglite) | Local Postgres in Node |
+| [@electric-sql/pglite-pgvector](https://github.com/electric-sql/pglite) | pgvector for PGlite |
+| [@huggingface/transformers](https://github.com/huggingface/transformers.js) | Running the embedding and reranking models locally |
+| [Xenova/bge-small-en-v1.5](https://huggingface.co/Xenova/bge-small-en-v1.5) | Embeddings (ONNX build of [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5)) |
+| [Xenova/ms-marco-MiniLM-L-6-v2](https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2) | Reranking (ONNX build of [cross-encoder/ms-marco-MiniLM-L-6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2)) |
+| [@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/typescript-sdk) | The MCP server |
+| [zod](https://github.com/colinhacks/zod) | Tool input schemas |
 
 ## License
 
-MIT. The method draws on four open projects, credited in [CREDITS.md](CREDITS.md).
+MIT. See [LICENSE](LICENSE).
