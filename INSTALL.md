@@ -1,6 +1,6 @@
 # Install
 
-Node.js 22 or later must be on your PATH: the MCP server runs with `npx -y @austin-rt/resume-agent`.
+Node.js 22 or later must be on your PATH: the MCP server runs with `npx -y @austinrt/resume-agent`.
 
 ## Claude Code
 
@@ -39,7 +39,7 @@ gemini extensions install https://github.com/austin-rt/resume-agent
 2. Add the MCP server to your agent's MCP config:
 
 ```json
-{ "mcpServers": { "resume-agent": { "command": "npx", "args": ["-y", "@austin-rt/resume-agent"] } } }
+{ "mcpServers": { "resume-agent": { "command": "npx", "args": ["-y", "@austinrt/resume-agent"] } } }
 ```
 
 Agents that only read project instructions can use `AGENTS.md`.

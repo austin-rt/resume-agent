@@ -34,7 +34,7 @@ Stored in `~/.resume-agent` (set `RESUME_AGENT_HOME` to move it). The first sear
 The package exports the store, search and tools without MCP, so a web app can serve many people from one Postgres database:
 
 ```ts
-import { createStore, localEmbedder, localReranker, SCHEMA } from "@austin-rt/resume-agent";
+import { createStore, localEmbedder, localReranker, SCHEMA } from "@austinrt/resume-agent";
 
 const store = createStore(sql, localEmbedder(), localReranker(), userId);
 const hits = await store.searchLibrary({ queries: ["React performance work"], status: "confirmed" });

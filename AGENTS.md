@@ -6,7 +6,7 @@ Builds truthful resumes tailored to one job listing at a time, from a library of
 
 - Follow `skills/tailor-resume/SKILL.md` for anything about a job listing, a resume, a cover letter or the experience library.
 - Follow `skills/resume-evidence/SKILL.md` to gather evidence of the user's work from repositories, trackers, docs, email or chat.
-- Everything is stored through the `resume-agent` MCP server (`npx -y @austin-rt/resume-agent`). Search the library with `library_search`, one focused query per need, and quote every resume line from `library_get`, never from memory.
+- Everything is stored through the `resume-agent` MCP server (`npx -y @austinrt/resume-agent`). Search the library with `library_search`, one focused query per need, and quote every resume line from `library_get`, never from memory.
 - Never add a fact, number, title or skill the user has not confirmed. A new entry stays a draft until the user approves its wording.
 
 ## Developing this repository

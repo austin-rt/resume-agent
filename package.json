@@ -1,5 +1,5 @@
 {
-  "name": "@austin-rt/resume-agent",
+  "name": "@austinrt/resume-agent",
   "version": "0.1.0",
   "description": "An agent layer for building truthful, tailored resumes: skills, agents and an MCP server with a searchable experience library.",
   "keywords": [
