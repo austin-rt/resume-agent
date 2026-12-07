@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMBEDDING_DIMS, openLocalDb } from "./db.js";
 import type { Embedder } from "./models.js";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { withLock } from "./lock.js";
 import { splitSections } from "./markdown.js";
 import { mmr, rrf } from "./rank.js";
 import { bm25 } from "./search.js";
@@ -254,6 +258,34 @@ test("markdown splits at each heading, keeps the preamble and drops empty sectio
 test("markdown splits on a custom heading pattern only", () => {
   const md = "### A\none\n## not a split\n### B\ntwo";
   assert.deepEqual(splitSections(md, "^### ").map((s) => s.heading), ["A", "B"]);
+});
+
+test("the lock makes a second caller wait until the first is done", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "ra-lock-")), "db.lock");
+  const order: string[] = [];
+  const slow = withLock(path, async () => { order.push("a start"); await new Promise((r) => setTimeout(r, 300)); order.push("a end"); });
+  await new Promise((r) => setTimeout(r, 20));
+  await withLock(path, async () => { order.push("b"); });
+  await slow;
+  assert.deepEqual(order, ["a start", "a end", "b"]);
+});
+
+test("the lock takes over from a process that has exited", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "ra-lock-")), "db.lock");
+  await writeFile(path, "2147483646");
+  assert.equal(await withLock(path, async () => "ran", 1000), "ran");
+});
+
+test("the lock gives up on a holder that is still running", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "ra-lock-")), "db.lock");
+  await writeFile(path, String(process.pid));
+  await assert.rejects(withLock(path, async () => "ran", 300), /is held by process/);
+});
+
+test("the lock is released when the work fails", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "ra-lock-")), "db.lock");
+  await assert.rejects(withLock(path, async () => { throw new Error("boom"); }), /boom/);
+  assert.equal(await withLock(path, async () => "ran", 300), "ran");
 });
 
 test("mmr treats an item with no embedding as unlike everything", () => {

@@ -1,4 +1,5 @@
-export { SCHEMA, EMBEDDING_DIMS, openLocalDb, type Sql } from "./db.js";
+export { SCHEMA, EMBEDDING_DIMS, openLocalDb, withLocalDb, type Sql } from "./db.js";
+export { withLock } from "./lock.js";
 export { localEmbedder, localReranker, type Embedder, type Reranker } from "./models.js";
 export { hybridSearch, bm25, nearest, type HybridSearch, type Hit } from "./search.js";
 export { rrf, mmr, cosine } from "./rank.js";

@@ -1,5 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
+import { withLock } from "./lock.js";
 
 /** The subset of a Postgres client the store needs. PGlite locally; a hosted Postgres client can match it. */
 export interface Sql {
@@ -97,8 +98,24 @@ create index if not exists applications_owner on applications (owner);
 `;
 
 /** Opens a local PGlite database (in memory when dataDir is undefined) with the schema applied. */
-export async function openLocalDb(dataDir?: string): Promise<Sql> {
+export async function openLocalDb(dataDir?: string): Promise<Sql & { close(): Promise<void> }> {
   const db = await PGlite.create(dataDir, { extensions: { vector } });
   await db.exec(SCHEMA);
   return db;
+}
+
+/**
+ * Runs `fn` against the database in `dataDir` while holding `<dataDir>.lock`. PGlite is one process
+ * per folder: two processes with the same folder open overwrite each other's pages. So each call
+ * opens, works and closes, and concurrent agents on one machine take turns.
+ */
+export async function withLocalDb<T>(dataDir: string, fn: (sql: Sql) => Promise<T>): Promise<T> {
+  return withLock(`${dataDir}.lock`, async () => {
+    const db = await openLocalDb(dataDir);
+    try {
+      return await fn(db);
+    } finally {
+      await db.close();
+    }
+  });
 }
