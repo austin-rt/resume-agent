@@ -1,6 +1,6 @@
 {
   "name": "resume-agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Truthful, tailored resumes from a searchable library of your confirmed experience.",
   "contextFileName": "AGENTS.md",
   "mcpServers": {

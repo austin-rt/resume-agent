@@ -11,7 +11,7 @@ The `resume-agent` MCP server holds everything. Never keep the library in a file
 
 | Tool | Use |
 |---|---|
-| `profile_get`, `profile_update` | Name, contact details, education line, preferences (target roles, pay floor, location, start window, roles to avoid) |
+| `profile_get`, `profile_update` | Name, contact details, education line, preferences (target roles, pay floor, location, start window, roles to avoid), and `rules`: the user's own standing rulings |
 | `role_save`, `role_list` | Each job, contract, client engagement, founder role or education entry, with exact titles and dates |
 | `library_index` | One short line per entry, to see what the library holds |
 | `library_search` | Hybrid search: one focused query per need |
@@ -26,6 +26,8 @@ This skill's `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md
 If `library_index` returns nothing, build the library first as `library.md` says, then continue.
 
 ## Steps
+
+Before step 1, read the profile with `profile_get`. Every item in its `rules` list is a standing ruling from the user, such as how a role is titled or grouped, or where a number is credited. Each one applies to every step below and outranks this skill's general method where they differ. A new ruling the user gives during a run is added to `rules` with `profile_update`.
 
 1. **Take the listing.** Text or a link. If a link will not load, ask for the text. Never reconstruct a listing from the company name. Save it with `application_save` (company, role, url, listing).
 2. **Decode it** (`decode.md`): what the hiring manager needs, must-haves, nice-to-haves, hidden signals, level and stage, red flags, and the exact keywords.

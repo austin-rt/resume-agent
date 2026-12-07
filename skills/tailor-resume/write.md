@@ -2,6 +2,8 @@
 
 ## Choose the content
 
+Every choice below follows the profile's `rules` first (`SKILL.md`, Steps).
+
 1. **Focus.** Name one to three focus areas from the decode with weights that add up to 1 (for example frontend architecture 0.6, performance 0.4). Every choice below follows them.
 2. **Roles.** Chosen fresh for each listing from `role_list`, most recent first, up to five.
    - Roles that set the user apart (an earlier career, teaching) stay on every resume, shrunk to what the listing values.
@@ -19,7 +21,7 @@
 5. **Skills.** Only skill entries in the library. Group as Languages, Frameworks, Tools, Practices. Every hard skill from the listing that the user has appears here in the listing's exact wording, with both the full name and the acronym where one exists ("Continuous Integration (CI)"). Leave out anything assumed (office software) and anything touched once.
 6. **Projects**, only when they help: real users, open source or shipped work, as `Name | Technologies | Link`.
 7. **Length and level.** Set by the level the decode names.
-   - Senior and above: up to two pages, every relevant role with its full detail.
+   - Senior and above: up to two pages, every relevant role with its full detail. A founder or executive role is always included.
    - Junior and mid-level: one page, only the most relevant roles. A role whose title sits far above the listing's level (founder, CTO, director) is left off when the timeline stays gap-free without it.
    - A role that appears always carries its real title, never a lesser one. Page one carries the case on its own either way. Each addition costs an equal cut elsewhere.
 
