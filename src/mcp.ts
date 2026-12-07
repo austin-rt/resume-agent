@@ -16,6 +16,6 @@ const sql = await openLocalDb(join(home, "db"));
 const reranker = process.env.RESUME_AGENT_RERANK === "off" ? null : localReranker();
 const store = createStore(sql, localEmbedder(), reranker);
 
-const server = new McpServer({ name: "resume-agent", version: "0.1.0" });
+const server = new McpServer({ name: "resume-agent", version: "0.1.1" });
 registerTools(server, store, home);
 await server.connect(new StdioServerTransport());

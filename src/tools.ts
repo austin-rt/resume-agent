@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { splitSections } from "./markdown.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { renderPdf } from "./pdf.js";
@@ -103,6 +105,26 @@ export function registerTools(server: McpServer, store: Store, outputDir: string
       })).min(1),
     },
   }, async ({ items }) => json(await store.addEvidence(items)));
+
+  server.registerTool("evidence_import", {
+    description: "Import a local markdown file as evidence, one item per section, so a large write-up never passes through tool calls. Re-importing the same file refreshes its sections.",
+    inputSchema: {
+      path: z.string().describe("Absolute path to a markdown file on this machine"),
+      org: z.string().nullable().optional(),
+      heading_pattern: z.string().optional().describe("Regular expression for the lines that start a section. Default: level-2 headings, ^## "),
+      source_type: z.string().optional().describe("Default: doc"),
+    },
+  }, async ({ path, org, heading_pattern, source_type }) => {
+    const sections = splitSections(await readFile(path, "utf8"), heading_pattern);
+    const { saved } = await store.addEvidence(sections.map((s, i) => ({
+      source_type: source_type ?? "doc",
+      source_ref: `${path}#${i + 1} ${s.heading}`,
+      org: org ?? null,
+      title: s.heading,
+      body: s.body,
+    })));
+    return json({ saved, sections: sections.map((s) => s.heading) });
+  });
 
   server.registerTool("evidence_search", {
     description: "Hybrid search of stored evidence. One focused query per question. Returns ids and relevance; fetch details with evidence_get.",

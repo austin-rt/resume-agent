@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMBEDDING_DIMS, openLocalDb } from "./db.js";
 import type { Embedder } from "./models.js";
+import { splitSections } from "./markdown.js";
 import { mmr, rrf } from "./rank.js";
 import { bm25 } from "./search.js";
 import { createStore } from "./store.js";
@@ -239,6 +240,20 @@ test("updating a role changes only the fields sent", async () => {
 test("a new role without org, titles and employment is refused", async () => {
   const store = createStore(await openLocalDb(), fakeEmbedder, null);
   await assert.rejects(store.saveRole({ org: "A", titles: [] , employment: "full-time" }), /needs org, titles and employment/);
+});
+
+test("markdown splits at each heading, keeps the preamble and drops empty sections", () => {
+  const md = "intro line\n## Impact\nshipped search\n## Empty\n\n## Stories\nSTAR one";
+  assert.deepEqual(splitSections(md), [
+    { heading: "Introduction", body: "intro line" },
+    { heading: "Impact", body: "shipped search" },
+    { heading: "Stories", body: "STAR one" },
+  ]);
+});
+
+test("markdown splits on a custom heading pattern only", () => {
+  const md = "### A\none\n## not a split\n### B\ntwo";
+  assert.deepEqual(splitSections(md, "^### ").map((s) => s.heading), ["A", "B"]);
 });
 
 test("mmr treats an item with no embedding as unlike everything", () => {

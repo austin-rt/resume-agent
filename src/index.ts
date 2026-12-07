@@ -6,3 +6,4 @@ export { checkTimeline, type ShownRole, type TimelineReport } from "./timeline.j
 export { createStore, ENTRY_KINDS, type Store, type Role, type Entry, type EvidenceItem, type Application } from "./store.js";
 export { renderPdf, findChrome } from "./pdf.js";
 export { registerTools } from "./tools.js";
+export { splitSections, type Section } from "./markdown.js";

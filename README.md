@@ -53,14 +53,14 @@ agents (evidence-gatherer,   MCP server ──▶ local Postgres (PGlite + pgvec
 
 The agent then fetches only the entries it chose, and quotes every resume line from that fetch, never from memory.
 
-**Tools.** The MCP server exposes 18 tools:
+**Tools.** The MCP server exposes 19 tools:
 
 | Area | Tools |
 |---|---|
 | Profile | `profile_get`, `profile_update` |
 | Roles | `role_save`, `role_list`, `role_delete` |
 | Library | `library_index`, `library_search`, `library_get`, `library_save`, `library_delete` |
-| Evidence | `evidence_add`, `evidence_search`, `evidence_get` |
+| Evidence | `evidence_add`, `evidence_import` (a whole markdown file, one item per section), `evidence_search`, `evidence_get` |
 | Applications | `application_save`, `application_get`, `application_list` |
 | Checks and output | `timeline_check`, `pdf_render` |
 
