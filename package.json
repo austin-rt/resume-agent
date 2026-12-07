@@ -30,6 +30,7 @@
   },
   "files": [
     "dist/",
+    "!dist/**/*.test.*",
     "skills/",
     "agents/",
     "AGENTS.md",
