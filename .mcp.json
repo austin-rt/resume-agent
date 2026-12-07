@@ -2,7 +2,7 @@
   "mcpServers": {
     "resume-agent": {
       "command": "npx",
-      "args": ["-y", "@austinrt/resume-agent@0.1.1"]
+      "args": ["-y", "@austinrt/resume-agent@0.1.2"]
     }
   }
 }
