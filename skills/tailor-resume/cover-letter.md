@@ -17,6 +17,7 @@ Write one only when asked or when the application requires one. It uses the same
 - "To Whom It May Concern", "please find my resume attached", "at your earliest convenience".
 - Repeating the resume line by line.
 - Claims about the company the user cannot source.
+- Anything from "Wording that reads as machine-written" in `write.md`.
 
 ## Career change
 

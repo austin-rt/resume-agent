@@ -19,8 +19,9 @@ Every choice below follows the profile's `rules` first (`SKILL.md`, Steps).
    - The first bullet of each role answers the listing's top must-have that role can prove. The second shows end-to-end scope.
    - When a role comes back thin, search again with the listing's other wording for the same need before deciding the library lacks it.
 5. **Skills.** Only skill entries in the library. Group as Languages, Frameworks, Tools, Practices. Every hard skill from the listing that the user has appears here in the listing's exact wording, with both the full name and the acronym where one exists ("Continuous Integration (CI)"). Leave out anything assumed (office software) and anything touched once.
-6. **Projects**, only when they help: real users, open source or shipped work, as `Name | Technologies | Link`.
-7. **Length and level.** Set by the level the decode names.
+6. **Open source.** Contributions to other people's projects get their own Open Source section, right after Experience. Each one names the project, says what the change did, and links its pull request. "Merged upstream" is written only for a pull request that merged.
+7. **Projects**, only when they help: the user's own work with real users or shipped, as `Name | Technologies | Link`.
+8. **Length and level.** Set by the level the decode names.
    - Senior and above: up to two pages, every relevant role with its full detail. A founder or executive role is always included.
    - Junior and mid-level: one page, only the most relevant roles. A role whose title sits far above the listing's level (founder, CTO, director) is left off when the timeline stays gap-free without it.
    - A role that appears always carries its real title, never a lesser one. Page one carries the case on its own either way. Each addition costs an equal cut elsewhere.
@@ -30,9 +31,14 @@ Before writing, mark each pick as LEAD WITH, EMPHASIZE, QUANTIFY or DOWNPLAY in 
 ## Write the bullets
 
 - **Message first.** Before any wording, name the one thing the bullet has to tell the reader: how big the job was, how the user worked, what changed for users and by how much, or a risk they removed. Then choose the facts that prove that message, and only then the words. Each bullet in a role carries a different message, and two bullets never claim the same number. A bullet that lists what the user touched without scale, result or a specific detail has a message but no proof: find the proof or drop it.
-- **Shape:** [verb] + [what, technically] + [scale or result] + [technology]. Example: "Rebuilt checkout flow in React and TypeScript, raising add-to-cart rate 27%." Or: accomplished [X], measured by [Y], by doing [Z].
-- Result before action before tool. One or two lines. Two or three numbers at most.
-- **Verbs:** shipped, built, led, redesigned, cut, raised, owned, defined, aligned, mentored, migrated, scaled. Never "responsible for", "helped with", "assisted", "participated in".
+- **Vary the shape.** A page where every bullet is built the same way (verb, task, number, tool) reads as machine-written. Let the message pick the shape. Some bullets lead with the result, some with the problem, some with the scale. Mix one-line and two-line bullets, and put the number at the start of one and the end of another. Two bullets in a row never open the same way. For example:
+  - Action, then result: "Rebuilt checkout in React and TypeScript. Add-to-cart rose 27%."
+  - Result first: "Cut page load from 4.1s to 1.2s by serving product images from a CDN."
+  - Problem first: "Nightly billing jobs failed about once a week. Rewrote the retries around idempotency keys and the failures stopped."
+  - Scope: "Owned the iOS and Android release pipeline for 40,000 weekly users, from signing to store review."
+- One or two lines. Two or three numbers at most.
+- **Verbs** name what happened: shipped, built, wrote, ran, fixed, cut, raised, moved, owned, led, mentored, migrated. "Led" only where the entry says the user led.
+- **Specific beats polished.** Every bullet, and the summary, carries at least one confirmed number or one concrete noun: a named tool, standard, system, customer or outcome. A value claim with neither ("improved performance", "enhanced the user experience", "added value across teams") is rewritten with the number or the named thing from the entry, or dropped. When the entry itself is vague, ask the user for the specific (`interview.md`) instead of polishing the words around it. A plain line with a real number beats a smooth line without one.
 - Use the listing's keyword only where the fact matches it. Translate the company's words for a thing ("design system" against "component library") when it is the same thing.
 - For the hiring-manager read, two or three bullets show the judgement: facing what, decided what, did what, got what.
 - Keep one or two "hook" details the interviewer will ask about, and note them in the application's notes.
@@ -45,13 +51,25 @@ Resume:  <the tailored line>
 Why:     <must-have or signal it serves, keywords used>
 ```
 
+## Wording that reads as machine-written
+
+Recruiters and screening tools reject resumes that read as generated. None of these appear anywhere on the resume or cover letter, the summary included. A profile rule can add to the list.
+
+- **Stock verbs:** spearheaded, leveraged, drove (as in "drove growth"), fostered, streamlined, orchestrated, championed, pioneered, revolutionized, empowered, catalyzed, harnessed, utilized, facilitated, elevated, bolstered, honed, delved, synergized. Also the weak ones: "responsible for", "helped with", "assisted", "participated in".
+- **Stock phrases:** "into actionable insights", "data-driven decisions", "cross-functional collaboration", "best-in-class", "cutting-edge", "state-of-the-art", "robust and scalable", "seamless", "end-to-end solutions", "results-driven", "passionate about", "proven track record", "fast-paced environment", "a wide range of", "mission-critical", "game-changing", "transformative", "fostering a culture of", and "at scale" with no scale named.
+- **Empty intensifiers:** highly, extremely, significantly, successfully, effectively, seamlessly, key, critical, innovative, strategic, when no fact in the line backs them.
+- **Tacked-on clauses:** ", ensuring ...", ", enabling ...", ", resulting in ...", ", driving ..." added to the end of a bullet. Give the outcome its own sentence with its number, or cut it.
+- **Lists of three for rhythm:** "scalable, reliable and maintainable", or three abstract nouns in a row. A list stays only when each item is its own confirmed fact, and lists of two or four are as normal as three.
+- **One shape for every bullet:** every bullet in a role opening with a past-tense verb and ending in a percentage, or every bullet the same length (Vary the shape, above).
+- **Em dashes**, anywhere. Use a comma or a full stop. Date ranges keep their en dash ("Jan 2024 – Dec 2026").
+
 ## Keyword coverage
 
 List each keyword from the decode as found (with count), close (the user has "risk mitigation", the listing says "risk management": use theirs if true), or missing. Coverage is matched keywords over required keywords. Aim for 80% or more of the must-have keywords, each two to four times across summary, skills and bullets. Never add a keyword for a skill the user lacks to raise the number. A missing must-have stays a gap.
 
 ## Format (`template.html`)
 
-One column, no tables, text boxes, graphics, icons or skill bars. Contact details in the body, not a header or footer. Standard section names: Summary, Experience, Skills, Projects, Education. Dates as "Jan 2024 – Dec 2026". A standard font at 10 to 11 point, name 18 point, headers 12 point, margins 0.5 to 0.75 inch. No photo, birth date or street address.
+One column, no tables, text boxes, graphics, icons or skill bars. Contact details in the body, not a header or footer. Standard section names, in this order: Summary, Experience, Open Source, Skills, Projects, Education. Open Source and Projects appear only when they have entries. Dates as "Jan 2024 – Dec 2026". A standard font at 10 to 11 point, name 18 point, headers 12 point, margins 0.5 to 0.75 inch. No photo, birth date or street address.
 
 ## Make the PDF
 
@@ -59,7 +77,7 @@ Fill `template.html` from `resume_md` and the profile (name, contact line, educa
 
 ## Checks
 
-Each passes before the PDF is handed over:
+Check 7 runs on the PDF. Every other check runs on `resume_md` before the PDF is made. Each passes before the PDF is handed over:
 
 1. Every bullet traces to a library entry, shown in the diffs.
 2. Every number is confirmed, or listed under "Numbers to confirm".
@@ -68,5 +86,8 @@ Each passes before the PDF is handed over:
 5. The top five must-haves each appear in the summary, skills or a lead bullet.
 6. Must-have keyword coverage is reported, with any gap named.
 7. One page for junior and mid-level, two at most for senior, and the PDF's text is selectable.
-8. No banned verbs, no buzzwords the user would not say aloud.
-9. `timeline_check` on the roles shown returns ok: no gap, no month with more than two roles, no full-time overlap beyond a handover.
+8. Nothing from "Wording that reads as machine-written" is on the page: search the text for each listed word and phrase, and for "—". Each hit is rewritten.
+9. The shapes vary: no two bullets in a row open the same way, and no role's bullets all follow one build.
+10. Every bullet and the summary carry a confirmed number or a concrete noun (Specific beats polished). No value claim stands without one.
+11. `timeline_check` on the roles shown returns ok: no gap, no month with more than two roles, no full-time overlap beyond a handover.
+12. The `truth-checker` agent returns `PASS` on the final `resume_md` (`SKILL.md`, step 7).

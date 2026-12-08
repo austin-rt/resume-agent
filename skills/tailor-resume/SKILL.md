@@ -34,10 +34,11 @@ Before step 1, read the profile with `profile_get`. Every item in its `rules` li
 3. **Score the fit and give a verdict** (`fit.md`). Save the analysis, fit and verdict to the application and show the user a short version. Stop here if they say skip.
 4. **State the strategy before writing.** Three lead keywords, the one-line story the resume tells, which roles and entries lead, which shrink. Wait for the user's go.
 5. **Fill the gaps** (`interview.md`). For each must-have scored below full, ask the branching questions. A confirmed answer becomes a library entry with its source and date, saved as confirmed only after the user approves the wording.
-6. **Write the resume** (`write.md`). Save `resume_md` and `resume_html` to the application, then render the PDF. Show every changed line as a diff against the library entry it came from.
-7. **Check it** (`write.md`, Checks). Every check passes before the PDF is handed over. The `truth-checker` agent gives an independent read when one is available.
-8. **Cover letter, when asked** (`cover-letter.md`).
-9. **Log it.** Update the application's status, method and follow-up date. Save the stories and numbers most likely to be probed to its notes for interview prep.
+6. **Write the resume** (`write.md`). Save `resume_md` to the application. Show every changed line as a diff against the library entry it came from.
+7. **Check it** (`write.md`, Checks). Run every check on `resume_md`. Then delegate the `truth-checker` agent with the application id and the text of `write.md`'s "Wording that reads as machine-written" section, and nothing about how the resume was written. Fix each finding it reports and run it again until it returns `PASS`. This read is required on every resume. Where the host cannot start agents, run the steps of `agents/truth-checker.md` yourself as a separate pass from a fresh `application_get`, without reusing your drafts. Only then fill `resume_html`, render the PDF (`write.md`, Make the PDF) and run check 7 on it.
+8. **Hand it over.** Give the user the PDF and ask them to read it aloud once, start to finish, before sending it. A line they stumble on, or would not say that way in an interview, is rewritten with them and checked again.
+9. **Cover letter, when asked** (`cover-letter.md`).
+10. **Log it.** Update the application's status, method and follow-up date. Save the stories and numbers most likely to be probed to its notes for interview prep.
 
 A request for one step only ("just decode this", "only the cover letter") runs that step and stops.
 
