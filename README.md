@@ -23,7 +23,7 @@ Your own agent does the thinking, on the subscription or API key it already uses
   4. Interviews you about each gap, and saves any new experience you confirm.
   5. Writes the resume: which roles to show, which lines lead, a summary and skills in the listing's own words, every line traced to an entry you approved.
   6. Checks it: no invented facts or numbers, exact titles and dates, keyword coverage, page count, no employment gaps or overlapping jobs, no wording that reads as machine-written, and a number or named thing in every bullet. The truth-checker agent reads it independently, and you read the PDF aloud once before sending.
-  7. Prints an ATS-safe PDF, writes a cover letter when asked, and tracks the application.
+  7. Prints an ATS-safe PDF, writes a cover letter when asked, and tracks the application, with interview stories mined from your library and evidence for each risk the listing raises.
 
 It never adds a skill you lack, changes a number, inflates a title or uses a stronger verb than the fact supports.
 

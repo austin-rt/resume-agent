@@ -101,6 +101,8 @@ Finish with a resume-ready block: headline options, a summary, bullets grouped b
 
 Then offer the shipped records to the experience library. Each one enters through `library_save` as a draft entry under its role, with its message, tags, number status and source (the repository or source and dates), and becomes confirmed only after the user approves its wording, as `tailor-resume`'s `library.md` says.
 
+Offer each STAR story from lens 7 the same way, as a draft `story` entry under its role: Situation, Task, Action and Result in its text, the evidence it rests on as its source, and tags for what it proves (ownership, ambiguity, conflict, failure, influence, mentoring). A part the evidence does not show, such as why the user chose what they did, is left as a question for the user instead of filled in.
+
 ## Gotchas
 
 - A tracker's search may return only the newest few changelog entries per issue. Read full status history per issue.

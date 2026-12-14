@@ -33,8 +33,8 @@ Report it as a range of about plus or minus 5 points. 80% and above is already s
 ## Strengths, gaps, risks
 
 - **Strengths.** Three to five, each quoting the library entry that proves it.
-- **Gaps**, three to five, each tagged: **fixable now** (reframing, splitting an existing project into a case study, a short course, with the exact fix), **hard** (years, scale, leadership level: acknowledge it and bridge it with a story, or skip), or leave it out if it is boilerplate.
-- **Risks** are what the hiring manager will worry about, not what the resume lacks: background span, job stability, level jump, direction, pay expectations, location or time zone. Each gets how they will probe it and how the user answers, tied to a story.
+- **Gaps**, three to five, each tagged: **fixable now** (reframing, splitting an existing project into a case study, a short course, with the exact fix), **hard** (years, scale, leadership level: acknowledge it and bridge it with a story found as `interview.md`'s "Find a story" says, or skip), or leave it out if it is boilerplate.
+- **Risks** are what the hiring manager will worry about, not what the resume lacks: background span, job stability, level jump, direction, pay expectations, location or time zone. Each gets how they will probe it and how the user answers, tied to a story (`interview.md`, Find a story).
 
 ## Verdict
 
