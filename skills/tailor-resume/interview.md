@@ -33,6 +33,17 @@ Years in another field are evidence too: leading crews or teams, working across 
 
 ## Capture
 
-Each confirmed experience becomes a draft entry: context, their role, scope, result with only the numbers they gave, the gaps it covers, its message and the bullet wording. Show it with four choices: add to the library and this resume, add to the library only, refine, or discard. Save it with `library_save` as confirmed only on their yes, with the source "interview" and today's date.
+Each confirmed experience becomes a draft entry: context, their role, scope, result with only the numbers they gave, the gaps it covers, its message and the bullet wording. Show it with four choices: add to the library and this resume, add to the library only, refine, or discard. Save it with `library_save` as confirmed only on their yes, with the source "interview" and today's date. An answer that tells a story, as a soft skill answer usually does, is also saved as a `story` entry beside the bullet, the same way.
 
 In a batch, say which listings a gap appears in and how many ("this shows up in 3 of your 4 listings"), so the most valuable gaps are covered first.
+
+## Find a story
+
+A hard gap, a risk the hiring manager will probe and a behavioral question each need a story. Mine for one before asking the user to tell it.
+
+1. Run `library_search` with `kinds: ["story"]`, one query per need: the risk, the soft skill or the gap. A confirmed story that fits is used as it is.
+2. When none fits, run `evidence_search`, one query per need, for what stories are made of: an outage or incident, a root-cause bug, a migration, a deadline that moved, a decision people argued over, a review thread where people disagreed, praise for work under pressure. Read the hits with `evidence_get`.
+3. Draft Situation, Task, Action and Result from what the evidence shows, each part citing its evidence. A part the evidence does not show, such as what the user decided, why, or what came of it, is asked with the evidence in front of them ("the March outage thread shows you rolled the deploy back. Why rollback over a hotfix?"). Never fill it in.
+4. Show the draft with its sources and save it with `library_save` as a draft `story` under its role, tagged with what it proves. It is confirmed only once the user approves its wording, and only confirmed stories go into an application's notes.
+
+When the evidence store holds nothing that fits, ask with the soft skill questions above, and suggest `resume-evidence` to fill the store.
