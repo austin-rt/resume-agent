@@ -1,6 +1,6 @@
 ---
 name: tailor-resume
-description: Tailor a fresh resume, and optionally a cover letter, to one job listing or a small batch of listings, built only from the user's confirmed experience. Decodes what the listing really asks for, scores fit, gives an apply-or-skip verdict, interviews the user to surface experience their resumes leave out, writes an ATS-safe resume and PDF, and tracks the application. Use whenever the user pastes or links a job listing, or says "tailor my resume", "should I apply", "resume for this job", "cover letter for this", "how well do I match", "batch these jobs", "/tailor-resume". Also use to build or update the experience library.
+description: Tailor a fresh resume, and optionally a cover letter, to one job listing or a small batch of listings, built only from the user's confirmed experience. Decodes what the listing really asks for, scores fit, gives an apply-or-skip verdict, interviews the user to surface experience their resumes leave out, writes an ATS-safe resume and PDF, drafts notes to the team after the user applies, and tracks the application. Use whenever the user pastes or links a job listing, or says "tailor my resume", "should I apply", "resume for this job", "cover letter for this", "how well do I match", "batch these jobs", "/tailor-resume". Also use to build or update the experience library.
 ---
 
 Every resume is assembled from one experience library of facts the user has confirmed. Tailoring selects, orders and rewords those facts for the listing. It never adds a fact the user has not confirmed.
@@ -21,7 +21,7 @@ The `resume-agent` MCP server holds everything. Never keep the library in a file
 | `timeline_check` | Gaps and crowding in the roles a resume shows |
 | `pdf_render` | The PDF |
 
-This skill's `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md`, `library.md` and `template.html` hold the methods. Read the one a step names before doing that step.
+This skill's `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md`, `outreach.md`, `library.md` and `template.html` hold the methods. Read the one a step names before doing that step.
 
 If `library_index` returns nothing, build the library first as `library.md` says, then continue.
 
@@ -38,7 +38,8 @@ Before step 1, read the profile with `profile_get`. Every item in its `rules` li
 7. **Check it** (`write.md`, Checks). Run every check on `resume_md`. Then delegate the `truth-checker` agent with the application id and the text of `write.md`'s "Wording that reads as machine-written" section, and nothing about how the resume was written. Fix each finding it reports and run it again until it returns `PASS`. This read is required on every resume. Where the host cannot start agents, run the steps of `agents/truth-checker.md` yourself as a separate pass from a fresh `application_get`, without reusing your drafts. Only then fill `resume_html`, render the PDF (`write.md`, Make the PDF) and run check 7 on it.
 8. **Hand it over.** Give the user the PDF and ask them to read it aloud once, start to finish, before sending it. A line they stumble on, or would not say that way in an interview, is rewritten with them and checked again.
 9. **Cover letter, when asked** (`cover-letter.md`).
-10. **Log it.** Update the application's status, method and follow-up date. Find a confirmed story for each risk and hidden signal the decode named (`interview.md`, Find a story), and save those stories and the numbers most likely to be probed to its notes for interview prep.
+10. **Reach out after applying** (`outreach.md`). Applying is not the last step. Once the user has applied, find the person the role reports to and a peer on the team, and draft a short note to each that opens with the application and asks what the user wants to know about the role, the team and how it works. Nothing is sent without the user's go for that note.
+11. **Log it.** Update the application's status, method and follow-up date. Find a confirmed story for each risk and hidden signal the decode named (`interview.md`, Find a story), and save those stories and the numbers most likely to be probed to its notes for interview prep.
 
 A request for one step only ("just decode this", "only the cover letter") runs that step and stops.
 
