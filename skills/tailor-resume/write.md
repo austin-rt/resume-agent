@@ -14,13 +14,13 @@ Every choice below follows the profile's `rules` first (`SKILL.md`, Steps).
    - Run `timeline_check` on the roles chosen before writing anything else.
 3. **Title and summary.** `library_search` the summary entries with the top focus as the query, take the closest variant, then tune it to the listing.
    - It names the listing's exact role title and carries five to eight of its keywords.
-   - Each sentence proves a different need from the top of the decode's ranked needs, with the user's strongest confirmed proof of it, so the summary covers the listing's breadth. No sentence restates another, and a need the first sentence covers never comes back in the second.
+   - Each sentence proves a different need from the top of the decode's ranked needs, with the user's strongest confirmed proof of it, so the summary covers the listing's breadth. No sentence's main point restates another's. A need may come up again in passing.
    - It tells who the user is as an engineer through the thread that runs through their roles, such as someone who keeps owning a problem past the ticket, or a career changer whose earlier craft shows in the work. It never lists features or technologies for their own sake and never names a trait outright ("detail-oriented", "team player").
    - A profile rule on the summary's length or form wins. Otherwise three lines at most.
 4. **Bullets.** Retrieve, then choose:
    - Run `library_search` with one query per must-have and nice-to-have from the decode, filtered to the chosen roles and to confirmed entries. Its results are already reranked against those queries and thinned of near-duplicates.
    - Fetch the hits with `library_get`. Score each by the focus it serves, times that focus's weight. Per role keep the top three to five.
-   - The first bullet of each role answers the highest ranked need that role can prove. Higher ranked needs get the lead positions and the strongest proof, and a need never gets more lines than one ranked above it.
+   - The first bullet of each role answers the highest ranked need that role can prove. Heavier needs get the lead positions, the strongest proof and more of the page's main points.
    - When a role comes back thin, search again with the listing's other wording for the same need before deciding the library lacks it.
    - When the listing names a feature or technology that a scope line mentions only in passing, use that feature's own bullet (`library.md`, Features). A scope line on the page then drops every feature that has its own bullet there, so no feature appears twice.
 5. **Skills.** Only skill entries in the library. Group as Languages, Frameworks, Tools, Practices. Every hard skill from the listing that the user has appears here in the listing's exact wording, with both the full name and the acronym where one exists ("Continuous Integration (CI)"). Leave out anything assumed (office software) and anything touched once. A role's technologies line, where one is shown, lists the listing's technologies first.
@@ -38,17 +38,17 @@ Before the user sees a draft, list every line the resume will carry (each summar
 | Line | What it proves for this listing | Match |
 |---|---|---|
 
-- **Strong:** direct proof of a need near the top of the ranking.
-- **Medium:** proof of a lower need, or of a need another line already proves.
+- **Strong:** direct proof of a heavy need.
+- **Medium:** proof of a light need, or a main point another line already makes.
 - **Weak:** no tie to this listing.
 - **Rule:** kept by one of the profile's rules.
 
 Then refine it, still before the user sees it:
 
-1. Each need is proven by one bullet. The summary may name it as well. A third mention is cut, whether it is a feature, a platform list or a practice.
-2. Every Weak line, and every Medium line that repeats another line's point, is swapped for a confirmed entry that proves a ranked need no line covers yet: run `library_search` for each uncovered need, highest ranked first. When nothing fits, the line is dropped.
+1. Each line makes one main point, its message. The main points are shared out by the needs' weight: a heavy need can lead several bullets, each with different proof, while a nice-to-have leads one at most. A need may also come up in passing inside a line whose main point is something else, and that is fine. What gets cut is a main point that repeats the proof another line already gives.
+2. Every Weak line, and every Medium line whose main point repeats another line's, is swapped for a confirmed entry that proves a ranked need no line covers yet: run `library_search` for each uncovered need, highest ranked first. When nothing fits, the line is dropped.
 3. A Rule line is kept at the least the rule asks for, such as one open-source entry when the rule asks only for the section.
-4. Read the ranking down and check the page follows it: every top need has a Strong line, the lead bullets serve the top needs, and no need takes more of the page than one ranked above it.
+4. Read the ranking down and check the page follows it: every top need has a Strong line, the lead bullets serve the heaviest needs, and each need's share of main points matches its weight, with no requirement outweighed by a nice-to-have.
 5. Repeat until nothing is left to swap.
 
 The final table goes to the user with the draft, so every line arrives with its reason.
@@ -128,7 +128,7 @@ Check 7 runs on the PDF. Every other check runs on `resume_md` before the PDF is
 9. The shapes vary: no two bullets in a row open the same way, and no role's bullets all follow one build.
 10. Every bullet and the summary carry a confirmed number or a concrete noun (Specific beats polished). No value claim stands without one.
 11. Every bullet's message names what it proves about the user, not a category, and no bullet is a bare list of features, an anecdote with no outcome, or a flat task with no reason, decision or result (Message first, A list of features is not a story, Enough story, and no more).
-12. No point (a feature, a platform list, a practice) is proven by more than one bullet, the summary's sentences each prove a different ranked need, and a scope line names only features with no bullet of their own.
+12. No two lines make the same main point with the same proof (a passing mention is fine), the summary's sentences each lead with a different heavy need, the main points are shared out by the needs' weight, and a scope line names only features with no bullet of their own.
 13. No share-of-code number, and every number a reader could misjudge carries its context (Numbers in context).
 14. The page plan goes to the user with the draft, with no Weak line, no Medium line that repeats another line's point, and the page weighted by the decode's ranked needs (Plan the page).
 15. Nothing from Every phrase earns its place through No word that shrinks another part of the work is broken: no unasked detail or unimpressive tool name, lists in the reader's order, no mechanism the reader doesn't need, exact method words.
