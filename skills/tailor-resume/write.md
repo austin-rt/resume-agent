@@ -12,11 +12,15 @@ Every choice below follows the profile's `rules` first (`SKILL.md`, Steps).
    - No month shows more than two roles, and only one of them reads as a full-time job, so the user never looks spread too thin. Contract engagements go under a consulting entry as clients, the current period is led by the role that fits the listing best, and the rest appear as projects or clients when the listing needs what they prove. A short overlap at a handover is fine.
    - A gap never is: from the first role shown to today, every month is covered by a role on the page. When dropping a role would leave a gap, keep it, swap in another role from those months, or group it under the consulting entry.
    - Run `timeline_check` on the roles chosen before writing anything else.
-3. **Title and summary.** `library_search` the summary entries with the top focus as the query, take the closest variant, then tune it. The summary names the listing's exact role title and carries five to eight of its keywords. It tells who the user is as an engineer through the thread that runs through their roles, such as someone who keeps owning a problem past the ticket, or a career changer whose earlier craft shows in the work, and proves it with one or two of the strongest results. It never lists features or technologies in a row and never names a trait outright ("detail-oriented", "team player"). Three lines at most.
+3. **Title and summary.** `library_search` the summary entries with the top focus as the query, take the closest variant, then tune it to the listing.
+   - It names the listing's exact role title and carries five to eight of its keywords.
+   - Each sentence proves a different need from the top of the decode's ranked needs, with the user's strongest confirmed proof of it, so the summary covers the listing's breadth. No sentence restates another, and a need the first sentence covers never comes back in the second.
+   - It tells who the user is as an engineer through the thread that runs through their roles, such as someone who keeps owning a problem past the ticket, or a career changer whose earlier craft shows in the work. It never lists features or technologies for their own sake and never names a trait outright ("detail-oriented", "team player").
+   - A profile rule on the summary's length or form wins. Otherwise three lines at most.
 4. **Bullets.** Retrieve, then choose:
    - Run `library_search` with one query per must-have and nice-to-have from the decode, filtered to the chosen roles and to confirmed entries. Its results are already reranked against those queries and thinned of near-duplicates.
    - Fetch the hits with `library_get`. Score each by the focus it serves, times that focus's weight. Per role keep the top three to five.
-   - The first bullet of each role answers the listing's top must-have that role can prove. The second shows end-to-end scope.
+   - The first bullet of each role answers the highest ranked need that role can prove. Higher ranked needs get the lead positions and the strongest proof, and a need never gets more lines than one ranked above it.
    - When a role comes back thin, search again with the listing's other wording for the same need before deciding the library lacks it.
    - When the listing names a feature or technology that a scope line mentions only in passing, use that feature's own bullet (`library.md`, Features). A scope line on the page then drops every feature that has its own bullet there, so no feature appears twice.
 5. **Skills.** Only skill entries in the library. Group as Languages, Frameworks, Tools, Practices. Every hard skill from the listing that the user has appears here in the listing's exact wording, with both the full name and the acronym where one exists ("Continuous Integration (CI)"). Leave out anything assumed (office software) and anything touched once. A role's technologies line, where one is shown, lists the listing's technologies first.
@@ -27,7 +31,27 @@ Every choice below follows the profile's `rules` first (`SKILL.md`, Steps).
    - Junior and mid-level: one page, only the most relevant roles. A role whose title sits far above the listing's level (founder, CTO, director) is left off when the timeline stays gap-free without it.
    - A role that appears always carries its real title, never a lesser one. Page one carries the case on its own either way. Each addition costs an equal cut elsewhere.
 
-Before writing, mark each pick as LEAD WITH, EMPHASIZE, QUANTIFY or DOWNPLAY in the analysis, so the plan is visible.
+## Plan the page
+
+Before the user sees a draft, list every line the resume will carry (each summary sentence, each bullet, each project and open-source entry, the earlier-career line) with the ranked need it proves and how strongly:
+
+| Line | What it proves for this listing | Match |
+|---|---|---|
+
+- **Strong:** direct proof of a need near the top of the ranking.
+- **Medium:** proof of a lower need, or of a need another line already proves.
+- **Weak:** no tie to this listing.
+- **Rule:** kept by one of the profile's rules.
+
+Then refine it, still before the user sees it:
+
+1. Each need is proven by one bullet. The summary may name it as well. A third mention is cut, whether it is a feature, a platform list or a practice.
+2. Every Weak line, and every Medium line that repeats another line's point, is swapped for a confirmed entry that proves a ranked need no line covers yet: run `library_search` for each uncovered need, highest ranked first. When nothing fits, the line is dropped.
+3. A Rule line is kept at the least the rule asks for, such as one open-source entry when the rule asks only for the section.
+4. Read the ranking down and check the page follows it: every top need has a Strong line, the lead bullets serve the top needs, and no need takes more of the page than one ranked above it.
+5. Repeat until nothing is left to swap.
+
+The final table goes to the user with the draft, so every line arrives with its reason.
 
 ## Write the bullets
 
@@ -36,6 +60,11 @@ Before writing, mark each pick as LEAD WITH, EMPHASIZE, QUANTIFY or DOWNPLAY in 
 - **Impact over mechanics.** Say what changed for users or the business and why it was worth doing, not how the code works or what the bug was. Mechanics stay only where they are the impressive part ("runs the same React Native screens inside a Rails and Vue dashboard").
 - **Numbers in context.** A number a reader could misjudge gets what makes it fair: the timeframe ("in six weeks"), the starting point, or the size of the business. A number that reads weak even in context, such as test coverage still below the norm or a rise that rests on very low volume, is reframed around what the user started and left in place, or left out. Name the tool a metric came from where it adds weight (Lighthouse, Google Analytics, an A/B test).
 - **No share-of-code numbers.** Never a percentage or count of the commits, lines, changes or codebase the user wrote. More code does not make a better engineer, and the number invites the wrong reading.
+- **Every phrase earns its place.** A detail the listing does not ask for is cut, however true. A tool is named only when the listing asks for it or the name itself impresses. Otherwise the result carries the line ("rebuilt site search and doubled search-driven purchases", not the search vendor's name).
+- **Lists in the reader's order.** A list of platforms, products or skills runs from what this listing values most to least ("iOS, Android, the web and the staff dashboard" for a consumer mobile role).
+- **The level of detail a hiring manager wants.** State the point, not the mechanism behind it ("every release gated on end-to-end tests", not which test each new screen must have).
+- **Exact method words.** A term of art is used only where it holds: "test-driven" only where the tests were written before the code, "led" only where the user led. Where it does not hold, describe what was done ("gated on tests").
+- **No word that shrinks another part of the work.** "Actually used", "just", "simple" and the like belittle whatever sits next to them.
 - **Read it as a stranger would.** Wording that could suggest overstepping ("built the front end before the back end was ready") or something underhanded ("automated a platform that has no API") is reframed around the legitimate intent and who agreed to it ("set the data shapes from the existing patterns and built on mocks, so the back end could plan its side properly", "built an API around a vendor app that offers none").
 - **Vary the shape.** A page where every bullet is built the same way (verb, task, number, tool) reads as machine-written. Let the message pick the shape. Some bullets lead with the result, some with the problem, some with the scale. Mix one-line and two-line bullets, and put the number at the start of one and the end of another. Two bullets in a row never open the same way. For example:
   - Action, then result: "Rebuilt checkout in React and TypeScript. Add-to-cart rose 27%."
@@ -96,7 +125,9 @@ Check 7 runs on the PDF. Every other check runs on `resume_md` before the PDF is
 9. The shapes vary: no two bullets in a row open the same way, and no role's bullets all follow one build.
 10. Every bullet and the summary carry a confirmed number or a concrete noun (Specific beats polished). No value claim stands without one.
 11. Every bullet's message names what it proves about the user, not a category, and no bullet is a bare list of features (Message first, A list of features is not a story).
-12. No feature appears twice on the page, and a scope line names only features with no bullet of their own.
+12. No point (a feature, a platform list, a practice) is proven by more than one bullet, the summary's sentences each prove a different ranked need, and a scope line names only features with no bullet of their own.
 13. No share-of-code number, and every number a reader could misjudge carries its context (Numbers in context).
-14. `timeline_check` on the roles shown returns ok: no gap, no month with more than two roles, no full-time overlap beyond a handover.
-15. The `truth-checker` agent returns `PASS` on the final `resume_md` (`SKILL.md`, step 7).
+14. The page plan goes to the user with the draft, with no Weak line, no Medium line that repeats another line's point, and the page weighted by the decode's ranked needs (Plan the page).
+15. Nothing from Every phrase earns its place through No word that shrinks another part of the work is broken: no unasked detail or unimpressive tool name, lists in the reader's order, no mechanism the reader doesn't need, exact method words.
+16. `timeline_check` on the roles shown returns ok: no gap, no month with more than two roles, no full-time overlap beyond a handover.
+17. The `truth-checker` agent returns `PASS` on the final `resume_md` (`SKILL.md`, step 7).

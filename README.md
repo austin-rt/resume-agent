@@ -21,7 +21,7 @@ Your own agent does the thinking, on the subscription or API key it already uses
   2. Scores your fit with a weighted formula and caps, then gives an apply-or-skip verdict with three reasons each way.
   3. States the strategy and waits for your go.
   4. Interviews you about each gap, and saves any new experience you confirm.
-  5. Writes the resume: which roles to show, which lines lead, a summary and skills in the listing's own words, every line traced to an entry you approved. Each bullet shows what the work proves about you, and a feature the listing names gets its own bullet instead of a place in a list.
+  5. Writes the resume: which roles to show, which lines lead, a summary and skills in the listing's own words, every line traced to an entry you approved. Each bullet shows what the work proves about you, and a feature the listing names gets its own bullet instead of a place in a list. The listing's needs are ranked, the page gives the top ones the most weight without proving any point twice, and the draft arrives with the reason for every line.
   6. Checks it: no invented facts or numbers, exact titles and dates, keyword coverage, page count, no employment gaps or overlapping jobs, no wording that reads as machine-written, and a number or named thing in every bullet. The truth-checker agent reads it independently, and you read the PDF aloud once before sending.
   7. Prints an ATS-safe PDF, writes a cover letter when asked, and tracks the application, with interview stories mined from your library and evidence for each risk the listing raises.
 
