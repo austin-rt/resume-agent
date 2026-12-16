@@ -11,6 +11,7 @@ Decode before scoring or writing. Matching the recruiter's wording without decod
 5. **Level, team and stage.** Title against implied level, team size, stage (0 to 1, 1 to N, mature, rebuild), and why they are hiring now. Each with its basis, or "the listing doesn't say".
 6. **Red flags**, if any.
 7. **Keywords.** Hard skills, soft skills and domain terms, each with how many times the listing uses it, verbatim as written.
+8. **Ranked needs.** Every need from items 1 to 4 in one list, ranked by where the listing puts it, highest first: why the role exists (usually the opening paragraph), the responsibilities, the required skills, the preferred skills, the nice-to-haves. A need the listing names in more than one of those places moves up. This ranking decides what the summary says and how much of the page each need gets (`write.md`, Plan the page).
 
 A thin or buzzword-only listing gets a note that the decode is limited, and a list of what would sharpen it: the company's recent product news, the hiring manager's public profile, the team's backgrounds.
 
