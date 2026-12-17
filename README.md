@@ -23,7 +23,7 @@ Your own agent does the thinking, on the subscription or API key it already uses
   4. Interviews you about each gap, and saves any new experience you confirm.
   5. Writes the resume: which roles to show, which lines lead, a summary and skills in the listing's own words, every line traced to an entry you approved. Each bullet shows what the work proves about you, and a feature the listing names gets its own bullet instead of a place in a list. The listing's needs are ranked, the page gives the top ones the most weight without proving any point twice, and the draft arrives with the reason for every line.
   6. Checks it: no invented facts or numbers, exact titles and dates, keyword coverage, page count, no employment gaps or overlapping jobs, no wording that reads as machine-written, and a number or named thing in every bullet. The truth-checker agent reads it independently, and you read the PDF aloud once before sending.
-  7. Prints an ATS-safe PDF, writes a cover letter when asked, researches the company once you've applied and drafts an email each to its most senior leader you can reach, the role's manager and your closest peer, each with genuine questions only that person can answer, and tracks the application, with interview stories mined from your library and evidence for each risk the listing raises.
+  7. Prints an ATS-safe PDF, writes a cover letter when asked, researches the company once you've applied and drafts an email each to its most senior leader you can reach, the role's manager and your closest peer, each with genuine questions only that person can answer, saved as drafts in your mail when you've connected it, and tracks the application, with interview stories mined from your library and evidence for each risk the listing raises.
 
 It never adds a skill you lack, changes a number, inflates a title or uses a stronger verb than the fact supports.
 
@@ -106,6 +106,8 @@ gemini extensions install https://github.com/austin-rt/resume-agent
 [INSTALL.md](INSTALL.md) has the same steps per agent.
 
 ## Use
+
+The first time you use it, the agent runs a short setup: it checks what your agent can already reach (web search, a browser for PDFs, email, your code host and trackers, a password manager), says what each one adds, and records which you want. Nothing comes connected. You add any connector or MCP server you want in your own agent's settings, and every step works without them, asking you instead. Say "change my resume agent setup" to run it again.
 
 1. "Build my experience library from my resumes," with the files attached or pasted.
 2. Optionally, "Gather evidence of my work from these repositories."

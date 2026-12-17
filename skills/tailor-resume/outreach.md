@@ -10,14 +10,14 @@ Write to all three, every time.
 2. **The person who would manage the role.** The hiring manager, team lead, engineering manager, head of the discipline, or the product lead the role works for.
 3. **The closest peer.** Someone who would do the work beside the user, in the same discipline first. When the role is the first of its kind on the team, the person whose work it builds against most, such as the backend lead for a first frontend hire.
 
-Find them on the company's LinkedIn people page, its team page, engineering blog, talks, code host, press and podcasts. Name the source for each person and their role. Where two sources give different titles, show both, and word the note so it stays true either way ("the software team" instead of a title).
+Find them on the company's people page on a professional network, its team page, engineering blog, talks, code host, press and podcasts. Name the source for each person and their role. Where two sources give different titles, show both, and word the note so it stays true either way ("the software team" instead of a title).
 
 ## Find the address
 
-Email is the default. LinkedIn is for when no address can be found or the user prefers it.
+Email is the default. A professional network's message is for when no address can be found or the user prefers it. Use only the connections the profile's `setup` lists (`setup.md`).
 
-- **The pattern.** Look for any published address at the company's domain (press releases, show notes, PDFs, public commits), or use a free lookup such as Hunter's domain search. Small companies usually use first@. Larger ones move to first.last@ or flast@ once names collide.
-- **The check.** Type each candidate into the To field of an unsent Gmail draft. A name or photo on the address chip confirms a real Google account. A blank chip proves nothing either way. Discard the draft afterwards. Never add anyone as a calendar guest, since that sends an invite.
+- **The pattern.** Look for any published address at the company's domain (press releases, show notes, PDFs, public commits). An email lookup service helps when the user has one connected. Small companies usually use first@. Larger ones move to first.last@ or flast@ once names collide.
+- **The check.** Some mail apps show a name or photo when a known address is typed into an unsent draft. Where the user's mail does, that confirms a real account, and a blank proves nothing either way. Discard the draft afterwards. Never add anyone as a calendar guest, since that sends an invite.
 - **Accept-all domains.** Some domains accept mail for every address, so verifier services report any guess as valid and a wrong guess never bounces. Tell the user when a domain is one.
 - An address no source or check confirms is labeled a guess, and the user decides whether to use it.
 
@@ -42,7 +42,7 @@ An informed question needs the user to know what the product is and how people u
 - **A specific ask.** "If you have 15 minutes in the next few weeks, I'd love to hear <a specific thing>." Never "how you think about it" or "your thoughts".
 - **Framed truthfully.** Each sentence says what the user is actually doing. Writing to several people is plural. Asking questions is asking questions, so never "I'm reaching out" after a sentence that already says why they are writing, and never "a couple of questions". No "it's not X, it's Y".
 - **Its own words.** The three notes share no sentence, since the three people may compare them.
-- **Short.** About 100 words, never more than 150. A LinkedIn connection note fits in 300 characters.
+- **Short.** About 100 words, never more than 150. A connection note on a professional network fits that network's limit, often 300 characters.
 - **Read aloud.** Each sentence reads aloud in one breath. A clunky phrase becomes the phrase people actually say.
 - **The user's voice.** "Hey <first name>," and the user's first name, matched to how they write in their own sent mail or a profile rule on it. The subject names the question, not the job. Everything in `write.md`'s "Wording that reads as machine-written" applies, and every claim follows the truth rules in `SKILL.md`.
 
@@ -98,7 +98,7 @@ The peer owes the user nothing and decides nothing, so the note asks only what s
 
 ## Sending
 
-Every note is a draft until the user says to send that note. Nothing is sent, posted or requested on their behalf without that go, since a message to a person cannot be taken back. Work on one note at a time with the user. The top person's note names the other two, so theirs go out within a few days of it.
+Every note is a draft until the user says to send that note. With a mail connection, save it as a draft in the user's mail. Without one, give it in the chat to paste. Nothing is sent, posted or requested on their behalf without that go, since a message to a person cannot be taken back. Work on one note at a time with the user. The top person's note names the other two, so theirs go out within a few days of it.
 
 ## Follow up
 
