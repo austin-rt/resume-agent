@@ -30,6 +30,17 @@ An informed question needs the user to know what the product is and how people u
 - **Figures from the company's own pages.** A price or number from the company's own page shows the user checked the source, where the figure press articles repeat shows they skimmed. Round the way people speak (a 4,950 price becomes "5,000").
 - **Show the research first,** with links, so the user can read it. Then ask which point stuck with them. The note is built on the point the user names, never one the agent picked.
 
+## How each note gets written
+
+The user's time goes on what a note says and the spirit of it, never on its phrasing. A note built from the agent's own sentences takes round after round of rewording. One built from the user's own words does not.
+
+1. **Get the user's rough take first.** For each person, ask for a line or two, as rough as they like, spoken or typed: why they applied, in one honest sentence, what they want to learn from this person, and anything they want this person to know about them. Where they already said it in the conversation, use that and ask nothing.
+2. **Build the note from their words.** Keep their sentences and phrases wherever they work, and tidy only grammar, order and length. Add only what the research supplies, such as a name or a figure. Their wording beats a smoother one.
+3. **Run the `humanizer` skill on the draft,** with the user's own sent messages as its voice sample (`setup.md`, The basics). It returns only the finished note.
+4. **Score it before showing it.** Rate the note 1 to 10 on each of: directness (statements, not announcements), rhythm (varied, not metronomic), trust (respects the reader), authenticity (sounds like this person) and density (nothing cuttable). Below 35 of 50, revise and score again. The scale is from [stop-slop](https://github.com/hardikpandya/stop-slop).
+5. **Check it against the rules below,** then show it.
+6. **Keep what the user teaches.** When the user corrects how a note sounds, save the correction to the profile's `rules` with `profile_update`, so the next note starts from it.
+
 ## What every note does
 
 - **Genuine curiosity.** Every question is one the user wants answered for its own sake. Test: would they still want the answer if the role were filled tomorrow? A question asked to flatter, to look smart or to show off what the user knows fails. Questions start from what the user has said they care about in this kind of work: in the conversation, the profile, or the stories in their library. Where they have not said, ask them what they want to learn from each person before drafting. A question the research makes possible but the user never raised is not theirs.
@@ -39,7 +50,7 @@ An informed question needs the user to know what the product is and how people u
 - **Expound once, without flattery.** A point the note raises gets one sentence on why it stood out, such as how it differs from the usual way of doing things. That sentence stays factual and says what is interesting, never whether it is right. Praise reads as sucking up to someone with an open role. It expounds the user's point itself and brings in no other fact from the source, such as a figure or story printed next to the point in the same article. A neighboring fact pulls the note off the point the user chose.
 - **One level below the surface.** A question the listing or the homepage already answers is out. Each question comes from something the research found, so only someone who looked could ask it.
 - **Ask what the research cannot confirm.** The user's read of where the company is heading is a question, never a claim, unless a source states it.
-- **A specific ask.** "If you have 15 minutes in the next few weeks, I'd love to hear <a specific thing>." Never "how you think about it" or "your thoughts", and never a vague time such as "sometime soon".
+- **A specific ask.** "If you have 15 minutes in the next few weeks, I'd love to hear <a specific thing>." Never "how you think about it" or "your thoughts", and never a vague time such as "sometime soon". The note asks only to meet. It never offers a reply instead ("or a quick reply if that's easier"). If the person answers by email, that is fine, but no note invites it.
 - **Framed truthfully.** Each sentence says what the user is actually doing. Writing to several people is plural. Asking questions is asking questions, so never "I'm reaching out" after a sentence that already says why they are writing, and never "a couple of questions". No "it's not X, it's Y".
 - **Its own words.** The three notes share no sentence, since the three people may compare them.
 - **Short.** About 100 words, never more than 150. A connection note on a professional network fits that network's limit, often 300 characters.
@@ -83,17 +94,16 @@ The main question is how they set the team up for success under a real constrain
 
 The peer owes the user nothing and decides nothing. What they know that no one else will say is how the role's work is handled today and how the team feels about it, which shapes how they will see the person hired.
 
-- **Who handles the role's work today,** and whether it is something someone enjoys, a chore, or work they would be glad to hand off so they can focus elsewhere. Ground it in what the research found, such as the skill on their profile next to their main work.
+- **Why the user is asking,** tied to the role: they want to understand what working alongside this person would be like and where the role's work stands today.
+- **The assumption, said plainly, then the questions.** Say straight out what the research suggests and that it is a guess ("it looks like you do a bit of everything, so I'm guessing a lot of the mobile work lands on you today"). Then ask from it: whether that work is a group effort or falls mostly on one person, and whether it is something someone enjoys, a chore, or work they would be glad to hand off. Never dress the observation up ("I noticed X in your headline"), which reads as calculated.
 - **One line on the user's range,** when it answers a concern the team may have: what the user prefers, and the wider work they can pitch in on. This is the only line in any note about the user's own work, and it states range, never achievements.
 - **Never assume the relationship.** The user may not be their peer. Word the note so it stays true whatever the team's structure turns out to be.
 - **No technical edge-case question** about how the product works, which reads as showing what the user read. No questions about vision or hiring decisions, and no ask to refer or vouch for the user.
-- **The lightest ask:** 15 minutes, or a reply if that is easier.
-
 > Hey Marcus,
 >
-> I recently applied for the Senior Mobile Engineer role at Fieldline, and I noticed Swift on your profile next to the trailer firmware work. I'm curious who looks after the tablet app now, and whether it's work someone enjoys or something the team would be glad to pass along. Mobile is where I'm happiest, but I've done a fair amount of backend work and am glad to help wherever it's needed.
+> I recently applied for the Senior Mobile Engineer role at Fieldline, and before going further I wanted to get a sense of what working alongside the team would be like. From your profile it looks like you cover a bit of everything, from the trailer firmware to the app, so I'm guessing a lot of the mobile work lands on you today. Is it mostly yours, or more of a group effort? And is it work you enjoy, or something you'd be glad to hand off? Mobile is where I'm happiest, but I've done a fair amount of backend work and am glad to help wherever it's needed.
 >
-> If you have 15 minutes in the next few weeks, or a quick reply if that's easier, I'd love to hear what that work looks like today and what the team is like to work with.
+> If you have 15 minutes in the next few weeks, I'd love to hear what that work looks like today and what the team is like to work with.
 >
 > Sam
 
