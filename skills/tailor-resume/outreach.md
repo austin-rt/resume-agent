@@ -32,10 +32,10 @@ An informed question needs the user to know what the product is and how people u
 
 ## How each note gets written
 
-The user's time goes on what a note says and the spirit of it, never on its phrasing. A note built from the agent's own sentences takes round after round of rewording. One built from the user's own words does not.
+The user's time goes on what a note says and the spirit of it, never on its phrasing. A note built from the agent's research takes round after round of rewording. One built from what the user means, and written well, does not.
 
 1. **Get the user's rough take first.** For each person, ask for a line or two, as rough as they like, spoken or typed: why they applied, in one honest sentence, what they want to learn from this person, and anything they want this person to know about them. Where they already said it in the conversation, use that and ask nothing.
-2. **Build the note from their words.** Keep their sentences and phrases wherever they work, and tidy only grammar, order and length. Add only what the research supplies, such as a name or a figure. Their wording beats a smoother one.
+2. **Write what they mean, not what they said.** A rough take is spoken off the cuff: it rambles, repeats and starts over. Take its substance and its spirit, what the user wants to know and why it matters to them, and write it direct, succinct and sincere. Their phrasing is raw material, never the wording to keep. Add only what the research supplies, such as a name or a figure.
 3. **Run the `humanizer` skill on the draft,** with the user's own sent messages as its voice sample (`setup.md`, The basics). It returns only the finished note.
 4. **Score it before showing it.** Rate the note 1 to 10 on each of: directness (statements, not announcements), rhythm (varied, not metronomic), trust (respects the reader), authenticity (sounds like this person) and density (nothing cuttable). Below 35 of 50, revise and score again. The scale is from [stop-slop](https://github.com/hardikpandya/stop-slop).
 5. **Check it against the rules below,** then show it.
