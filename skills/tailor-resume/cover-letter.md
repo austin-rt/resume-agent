@@ -25,7 +25,7 @@ When the listing values something the user's earlier career proves (leading crew
 
 ## Before showing it
 
-Ask the user first, in a line or two, why they want this job, and build the opening and close from their words. Run the `humanizer` skill on the letter, with the user's own sent messages as its voice sample, then score it as `outreach.md` says (How each note gets written, step 4).
+Ask the user first, in a line or two, why they want this job, and build the opening and close from what they mean, written direct, succinct and sincere rather than in their off-the-cuff wording. Run the `humanizer` skill on the letter, with the user's own sent messages as its voice sample, then score it as `outreach.md` says (How each note gets written, step 4).
 
 ## Output
 
