@@ -23,6 +23,10 @@ Write one only when asked or when the application requires one. It uses the same
 
 When the listing values something the user's earlier career proves (leading crews, deadlines, many departments, craft), one sentence can connect it to the role: what drew them to this field, how the earlier work shows up in this one, and where they are headed. Never framed as escaping the old career.
 
+## Before showing it
+
+Ask the user first, in a line or two, why they want this job, and build the opening and close from their words. Run the `humanizer` skill on the letter, with the user's own sent messages as its voice sample, then score it as `outreach.md` says (How each note gets written, step 4).
+
 ## Output
 
 Save the letter as the application's `cover_letter`, render it with `pdf_render` when a file is needed, and add two alternative openings and three interview talking points to the application's notes.
