@@ -31,7 +31,7 @@ A **summary** entry holds a title and summary variant for one focus, such as fro
 
 ## Features
 
-A scope line often names several features in one sentence ("a builder with branching logic, multi-page flows and PDF reports"). Each of those features also gets its own bullet entry under the role: what it did for users and what the user decided or owned in building it, tagged with the feature's name and its technologies, so a listing that names the feature finds it. Draft them from the evidence store's records where they exist (`resume-evidence`, Build the records), and otherwise from the scope line plus one question to the user about it. The scope line stays as the high-level entry. A resume shows a feature either in its own bullet or inside the scope line, never both (`write.md`, Bullets).
+A scope line often names several features in one sentence ("a booking flow with waitlists, reminders and deposits"). Each of those features also gets its own bullet entry under the role: what it did for users and what the user decided or owned in building it, tagged with the feature's name and its technologies, so a listing that names the feature finds it. Draft them from the evidence store's records where they exist (`resume-evidence`, Build the records), and otherwise from the scope line plus one question to the user about it. The scope line stays as the high-level entry. A resume shows a feature either in its own bullet or inside the scope line, never both (`write.md`, Bullets).
 
 Role titles: `titles[0]` is the exact title held. Later items are variants the user approved for that role, such as a plainer name for an unusual internal title.
 

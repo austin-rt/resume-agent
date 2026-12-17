@@ -28,7 +28,7 @@ The user wants a record of the work they did and how to explain it on a resume. 
 
 ## Sources
 
-Ask the user which of these to use, and for each one, which organizations, repositories and date ranges are theirs. Use whatever the agent can reach. A source that is not connected is named as missing, never filled in.
+Ask the user which of these to use, and for each one, which organizations, repositories and date ranges are theirs. Use whatever the agent can reach, and read the profile's `setup` field first (`tailor-resume` skill, `setup.md`): a source the user declined there is never offered again. A source that is not connected is named as missing, never filled in, and the user connects it in their own agent if they want it.
 
 | Source | How |
 |---|---|

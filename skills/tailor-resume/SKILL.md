@@ -1,6 +1,6 @@
 ---
 name: tailor-resume
-description: Tailor a fresh resume, and optionally a cover letter, to one job listing or a small batch of listings, built only from the user's confirmed experience. Decodes what the listing really asks for, scores fit, gives an apply-or-skip verdict, interviews the user to surface experience their resumes leave out, writes an ATS-safe resume and PDF, drafts notes to the team after the user applies, and tracks the application. Use whenever the user pastes or links a job listing, or says "tailor my resume", "should I apply", "resume for this job", "cover letter for this", "how well do I match", "batch these jobs", "/tailor-resume". Also use to build or update the experience library.
+description: Tailor a fresh resume, and optionally a cover letter, to one job listing or a small batch of listings, built only from the user's confirmed experience. Decodes what the listing really asks for, scores fit, gives an apply-or-skip verdict, interviews the user to surface experience their resumes leave out, writes an ATS-safe resume and PDF, drafts notes to the team after the user applies, and tracks the application. Use whenever the user pastes or links a job listing, or says "tailor my resume", "should I apply", "resume for this job", "cover letter for this", "how well do I match", "batch these jobs", "/tailor-resume". Also use to build or update the experience library, and to set up or change which connections the resume agent uses.
 ---
 
 Every resume is assembled from one experience library of facts the user has confirmed. Tailoring selects, orders and rewords those facts for the listing. It never adds a fact the user has not confirmed.
@@ -21,7 +21,9 @@ The `resume-agent` MCP server holds everything. Never keep the library in a file
 | `timeline_check` | Gaps and crowding in the roles a resume shows |
 | `pdf_render` | The PDF |
 
-This skill's `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md`, `outreach.md`, `library.md` and `template.html` hold the methods. Read the one a step names before doing that step.
+This skill's `setup.md`, `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md`, `outreach.md`, `library.md` and `template.html` hold the methods. Read the one a step names before doing that step.
+
+If `profile_get` has no `setup` field, run the first-run setup in `setup.md` before anything else. Every step uses only the connections `setup` lists as connected.
 
 If `library_index` returns nothing, build the library first as `library.md` says, then continue.
 
