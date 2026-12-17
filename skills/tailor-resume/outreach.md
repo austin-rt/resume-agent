@@ -32,14 +32,14 @@ An informed question needs the user to know what the product is and how people u
 
 ## What every note does
 
-- **Genuine curiosity.** Every question is one the user wants answered for its own sake. Test: would they still want the answer if the role were filled tomorrow? A question asked to flatter, to look smart or to show off what the user knows fails.
+- **Genuine curiosity.** Every question is one the user wants answered for its own sake. Test: would they still want the answer if the role were filled tomorrow? A question asked to flatter, to look smart or to show off what the user knows fails. Questions start from what the user has said they care about in this kind of work: in the conversation, the profile, or the stories in their library. Where they have not said, ask them what they want to learn from each person before drafting. A question the research makes possible but the user never raised is not theirs.
 - **A plain opening that carries on.** The honest reason for writing comes first, in one sentence that runs into the next thought: "I recently applied for the <role> at <company> because <a short, honest reason about the product>, and ..." or "I recently came across the <role> at <company>, and as I read more about ...". No hook and no clever line. A short sentence standing alone reads choppy. When no good opening comes, the plain one is right.
-- **The product and the people, never the resume.** No achievements, no qualifications, no "for context, I've spent ...". The note is about what interests the user in the product and how the team builds it. The resume is not attached.
+- **The product and the people, never the resume.** No achievements, no qualifications, no "for context, I've spent ...". The note is about what interests the user in the product and how the team builds it. The resume is not attached. The one exception is the peer note's line on the user's range (The closest peer, below).
 - **One point, in the user's own words.** Take the one thing that stuck with the user and say it fresh, the way they would tell a friend. Never a direct quote, and never a quote with its quotation marks removed or its wording lightly changed. Never a summary of an article or a list of what was read.
-- **Expound once, without flattery.** A point the note raises gets one sentence on why it stood out, such as how it differs from the usual way of doing things. That sentence stays factual and says what is interesting, never whether it is right. Praise reads as sucking up to someone with an open role.
+- **Expound once, without flattery.** A point the note raises gets one sentence on why it stood out, such as how it differs from the usual way of doing things. That sentence stays factual and says what is interesting, never whether it is right. Praise reads as sucking up to someone with an open role. It expounds the user's point itself and brings in no other fact from the source, such as a figure or story printed next to the point in the same article. A neighboring fact pulls the note off the point the user chose.
 - **One level below the surface.** A question the listing or the homepage already answers is out. Each question comes from something the research found, so only someone who looked could ask it.
 - **Ask what the research cannot confirm.** The user's read of where the company is heading is a question, never a claim, unless a source states it.
-- **A specific ask.** "If you have 15 minutes in the next few weeks, I'd love to hear <a specific thing>." Never "how you think about it" or "your thoughts".
+- **A specific ask.** "If you have 15 minutes in the next few weeks, I'd love to hear <a specific thing>." Never "how you think about it" or "your thoughts", and never a vague time such as "sometime soon".
 - **Framed truthfully.** Each sentence says what the user is actually doing. Writing to several people is plural. Asking questions is asking questions, so never "I'm reaching out" after a sentence that already says why they are writing, and never "a couple of questions". No "it's not X, it's Y".
 - **Its own words.** The three notes share no sentence, since the three people may compare them.
 - **Short.** About 100 words, never more than 150. A connection note on a professional network fits that network's limit, often 300 characters.
@@ -69,30 +69,31 @@ No technical questions. The point of the note is for the user to get a feel for 
 
 ### The manager: the team and how it runs
 
-Questions about how they set the team up to do good work, how decisions get made and where the role fits. How the technology works is the peer's question. Tie the question to a real constraint the research found, and lead with it right after the opening.
+The main question is how they set the team up for success under a real constraint the research found, such as a remote team building a physical product it rarely gets its hands on. It is a question about leading people. How a process runs (how releases ship, how work is planned) is too narrow, and no note asks how the technology works. Lead with it right after the opening, and close on how the team works and where the role would fit.
 
 > Hey Priya,
 >
-> I recently applied for the Senior Mobile Engineer role at Fieldline because a trailer that plants a field on its own is an unusual product to work on, and I'd love to hear from the team about building it. With most of your growers offline from planting to harvest, I'm curious how you keep a team close to the people using what they ship.
+> I recently applied for the Senior Mobile Engineer role at Fieldline because a trailer that plants a field on its own is an unusual product to work on, and I'd love to hear from the team about building it. With most of your growers out of reach from planting to harvest, I'm curious how you set a team up for success when they rarely see the product in use.
 >
 > If you have 15 minutes in the next few weeks, I'd love to hear how the team works and where this role would fit into it.
 >
 > Sam
 
-### The closest peer: the work day to day
+### The closest peer: the air around the role
 
-The peer owes the user nothing and decides nothing, so the note asks only what someone doing the work knows.
+The peer owes the user nothing and decides nothing. What they know that no one else will say is how the role's work is handled today and how the team feels about it, which shapes how they will see the person hired.
 
-- **One question about where the role's work meets theirs:** how the pieces talk, how a need on one side reaches the other, or what happens at an edge the research turned up. Technical questions belong here, asked as curiosity about their work. Never a quiz, and never one built to show what the user knows.
-- **What working there is like,** in one clause: the pace, how the team works together.
-- **Nothing that belongs to the others.** No questions about vision, hiring, the role's level or scope, and no ask to refer or vouch for the user.
+- **Who handles the role's work today,** and whether it is something someone enjoys, a chore, or work they would be glad to hand off so they can focus elsewhere. Ground it in what the research found, such as the skill on their profile next to their main work.
+- **One line on the user's range,** when it answers a concern the team may have: what the user prefers, and the wider work they can pitch in on. This is the only line in any note about the user's own work, and it states range, never achievements.
+- **Never assume the relationship.** The user may not be their peer. Word the note so it stays true whatever the team's structure turns out to be.
+- **No technical edge-case question** about how the product works, which reads as showing what the user read. No questions about vision or hiring decisions, and no ask to refer or vouch for the user.
 - **The lightest ask:** 15 minutes, or a reply if that is easier.
 
 > Hey Marcus,
 >
-> I recently applied for the Senior Mobile Engineer role at Fieldline, and the planting demo left me wondering about the part your team builds. The tablet seems to hand each row plan to the trailer and then watch, so I'm curious what it shows the grower when the trailer drops its connection halfway down a field.
+> I recently applied for the Senior Mobile Engineer role at Fieldline, and I noticed Swift on your profile next to the trailer firmware work. I'm curious who looks after the tablet app now, and whether it's work someone enjoys or something the team would be glad to pass along. Mobile is where I'm happiest, but I've done a fair amount of backend work and am glad to help wherever it's needed.
 >
-> If you have 15 minutes in the next few weeks, or a quick reply if that's easier, I'd love to hear how the mobile and trailer teams work together and what the pace is like.
+> If you have 15 minutes in the next few weeks, or a quick reply if that's easier, I'd love to hear what that work looks like today and what the team is like to work with.
 >
 > Sam
 
