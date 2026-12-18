@@ -1,9 +1,14 @@
 ---
 name: tailor-resume
-description: Tailor a fresh resume, and optionally a cover letter, to one job listing or a small batch of listings, built only from the user's confirmed experience. Decodes what the listing really asks for, scores fit, gives an apply-or-skip verdict, interviews the user to surface experience their resumes leave out, writes an ATS-safe resume and PDF, drafts notes to the team after the user applies, and tracks the application. Use whenever the user pastes or links a job listing, or says "tailor my resume", "should I apply", "resume for this job", "cover letter for this", "how well do I match", "batch these jobs", "/tailor-resume". Also use to build or update the experience library, and to set up or change which connections the resume agent uses.
+description: Find the next job listing to apply to, and tailor a fresh resume, and optionally a cover letter, to one listing or a small batch, built only from the user's confirmed experience. Started with nothing specific, it searches for open listings that match the user's preferences and shows the best five with a fit score. Given a listing, it decodes what the listing really asks for, scores fit, gives an apply-or-skip verdict, interviews the user to surface experience their resumes leave out, writes an ATS-safe resume and PDF, drafts notes to the team after the user applies, and tracks the application. Use whenever the user pastes or links a job listing, or says "tailor my resume", "should I apply", "resume for this job", "cover letter for this", "how well do I match", "batch these jobs", "find me a job", "find the next listing", "what should I apply to next", "/tailor-resume". Also use to build or update the experience library, and to set up or change which connections the resume agent uses.
 ---
 
 Every resume is assembled from one experience library of facts the user has confirmed. Tailoring selects, orders and rewords those facts for the listing. It never adds a fact the user has not confirmed.
+
+## What to run
+
+- **Nothing specific** (the skill started with no text after its name, or a general ask such as "find me a job"): find the next listing (`find.md`). Start it right away, without asking what the user wants to do.
+- **Something specific** (a listing link, pasted listing text, several listings, a request for one step, a question, or a change to the library or setup): do that, and leave `find.md` out.
 
 ## Tools
 
@@ -21,9 +26,9 @@ The `resume-agent` MCP server holds everything. Never keep the library in a file
 | `timeline_check` | Gaps and crowding in the roles a resume shows |
 | `pdf_render` | The PDF |
 
-This skill's `setup.md`, `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md`, `outreach.md`, `library.md` and `template.html` hold the methods. Read the one a step names before doing that step.
+This skill's `setup.md`, `find.md`, `decode.md`, `fit.md`, `interview.md`, `write.md`, `cover-letter.md`, `outreach.md`, `library.md` and `template.html` hold the methods. Read the one a step names before doing that step.
 
-If `profile_get` has no `setup` field, run the first-run setup in `setup.md` before anything else. Every step uses only the connections `setup` lists as connected.
+If `profile_get` has no `setup` field, run the first-run setup in `setup.md` before anything else. For a user whose profile and library are already filled, that is a quick check with no questions (`setup.md`, An established profile), and what they came for runs in the same turn. Every step uses only the connections `setup` lists as connected.
 
 If `library_index` returns nothing, build the library first as `library.md` says, then continue.
 
@@ -31,7 +36,7 @@ If `library_index` returns nothing, build the library first as `library.md` says
 
 Before step 1, read the profile with `profile_get`. Every item in its `rules` list is a standing ruling from the user, such as how a role is titled or grouped, or where a number is credited. Each one applies to every step below and outranks this skill's general method where they differ. A new ruling the user gives during a run is added to `rules` with `profile_update`.
 
-1. **Take the listing.** Text or a link. If a link will not load, ask for the text. Never reconstruct a listing from the company name. Save it with `application_save` (company, role, url, listing).
+1. **Take the listing.** Text, a link, or the user's pick from `find.md`. If a link will not load, ask for the text. Never reconstruct a listing from the company name. Save it with `application_save` (company, role, url, listing).
 2. **Decode it** (`decode.md`): what the hiring manager needs, must-haves, nice-to-haves, hidden signals, level and stage, red flags, and the exact keywords.
 3. **Score the fit and give a verdict** (`fit.md`). Save the analysis, fit and verdict to the application and show the user a short version. Stop here if they say skip.
 4. **State the strategy before writing.** Three lead keywords, the one-line story the resume tells, which roles and entries lead, which shrink. Wait for the user's go.
@@ -56,7 +61,7 @@ For 3 to 5 similar listings: decode and score each, then merge their gaps into o
 - **Numbers.** Only numbers the user has confirmed. An estimate is written conservatively ("75+", "8-12") and listed under "Numbers to confirm" in the analysis until they confirm it. The user must be able to explain every number in an interview.
 - **No guesses presented as facts.** Company research names its source. An inference about the team or role says "inferred from the listing".
 - **Missing tools degrade, never block.** Without web access, decode from the listing alone. Without a browser for the PDF, hand over the HTML.
-- **Privacy.** Nothing from the library or profile goes into a web search query.
+- **Privacy.** Nothing from the library goes into a web search query. From the profile, only the target roles, the location or remote preference and the kind of employment do, and only in a search for listings, worded as any job seeker would type them (`find.md`, Search). Every other preference is applied to the results on the user's machine.
 
 ## Credits
 
