@@ -16,6 +16,7 @@ Your own agent does the thinking, on the subscription or API key it already uses
 
 - **Builds your experience library** from your existing resumes, then asks for what they leave out: missing dates, newer roles, and what you are proudest of in each job. Every line stays a draft until you approve its wording.
 - **Gathers evidence of your work** (`resume-evidence`) from git history, pull requests, tickets, docs, email and chat you connect. It checks what actually shipped, finds real numbers, and writes it up as user-facing changes, bug impact, STAR stories, measured impact, delivery speed and more.
+- **Finds the next listing.** Started with nothing specific, it searches for open listings that match your target roles and location, opens each posting to confirm it is live, drops the ones in your tracker, and shows the best five with a fit score.
 - **Tailors a resume to each listing** (`tailor-resume`):
   1. Decodes the listing: what the hiring manager needs, must-haves, nice-to-haves, hidden signals, level, red flags and exact keywords.
   2. Scores your fit with a weighted formula and caps, then gives an apply-or-skip verdict with three reasons each way.
@@ -111,14 +112,15 @@ The first time you use it, the agent runs a short setup: it checks what your age
 
 1. "Build my experience library from my resumes," with the files attached or pasted.
 2. Optionally, "Gather evidence of my work from these repositories."
-3. Paste a job listing, or "Should I apply to this?"
+3. Start the skill with nothing after it to find the next listing to apply to. In Claude Code that is `claude "/resume-agent:tailor-resume"`.
+4. Or give it something specific: paste or link a job listing, or ask "Should I apply to this?"
 
 ## Data and privacy
 
 - Stored in `~/.resume-agent`. Set `RESUME_AGENT_HOME` to move it.
 - The first search downloads the two models from Hugging Face, about 60 MB in all, and runs them locally from then on. Set `RESUME_AGENT_RERANK=off` to skip the reranker.
 - Set `CHROME_PATH` when your browser is somewhere unusual.
-- Nothing from your library goes into a web search query.
+- Nothing from your library goes into a web search query. A search for listings uses only your target roles, your location and the kind of employment you want. Your pay floor, employers and other preferences are applied to the results on your machine.
 
 ## Use it in an app
 
