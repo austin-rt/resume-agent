@@ -1,3 +1,8 @@
 node_modules/
 dist/
 .resume-agent/
+# copied in by npm pack, which ships only what is in the package's folder
+server/skills/
+server/agents/
+server/*.md
+server/LICENSE
