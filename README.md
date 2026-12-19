@@ -138,11 +138,12 @@ const hits = await store.searchLibrary({ queries: ["React performance work"], st
 ## Develop
 
 ```bash
+cd server
 npm install
 npm test
 ```
 
-`npm test` compiles with TypeScript and runs `node --test`. [AGENTS.md](AGENTS.md) maps the source.
+The npm package is in `server/`, so an installed plugin, which is the rest of the repository, brings no packages of its own. `npm test` compiles with TypeScript and runs `node --test`. [AGENTS.md](AGENTS.md) maps the source.
 
 ## Built on
 

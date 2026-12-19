@@ -40,7 +40,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.json && node --test dist/**/*.test.js",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "prepack": "cp -R ../skills ../agents ../README.md ../AGENTS.md ../CREDITS.md ../LICENSE .",
+    "postpack": "rm -rf skills agents README.md AGENTS.md CREDITS.md LICENSE"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
