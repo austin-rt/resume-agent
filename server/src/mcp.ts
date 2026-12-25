@@ -23,6 +23,6 @@ const store = new Proxy({} as Store, {
       withLocalDb(dbDir, (sql) => (createStore(sql, embedder, reranker)[method] as (...a: unknown[]) => Promise<unknown>)(...args)),
 });
 
-const server = new McpServer({ name: "resume-agent", version: "0.1.2" });
+const server = new McpServer({ name: "resume-agent", version: "0.1.3" });
 registerTools(server, store, home);
 await server.connect(new StdioServerTransport());

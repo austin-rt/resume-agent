@@ -59,13 +59,23 @@ export interface Application {
   verdict?: string | null;
   method?: string | null;
   follow_up?: string | null;
+  /** The queue section a listing waits in, such as frontend, fullstack or analyst. */
+  track?: string | null;
+}
+
+export interface QueuedListing {
+  company: string;
+  role: string;
+  url: string;
+  track?: string | null;
+  notes?: string | null;
 }
 
 const ROLE_FIELDS = ["org", "titles", "start_month", "end_month", "location", "employment", "context"] as const;
 
 const APPLICATION_FIELDS = [
   "company", "role", "url", "listing", "analysis", "resume_md", "resume_html", "cover_letter",
-  "notes", "status", "fit", "verdict", "method", "follow_up",
+  "notes", "status", "fit", "verdict", "method", "follow_up", "track",
 ] as const;
 
 const toVector = (v: number[]) => `[${v.join(",")}]`;
@@ -80,6 +90,15 @@ export function createStore(sql: Sql, embedder: Embedder, reranker: Reranker | n
     );
     if (!rows[0]) throw new Error(`No role ${roleId}`);
     return `${rows[0].titles[0]}, ${rows[0].org}. `;
+  }
+
+  async function queueTracks(): Promise<string[]> {
+    const { rows } = await sql.query<{ tracks: unknown }>(
+      "select data -> 'queue_tracks' as tracks from profile where owner = $1",
+      [owner],
+    );
+    const tracks = rows[0]?.tracks;
+    return Array.isArray(tracks) ? tracks.filter((t): t is string => typeof t === "string") : [];
   }
 
   return {
@@ -265,11 +284,61 @@ export function createStore(sql: Sql, embedder: Embedder, reranker: Reranker | n
     /** The tracker: one row per application, newest first. */
     async listApplications() {
       const { rows } = await sql.query(
-        `select id, created_at, company, role, fit, verdict, status, method, follow_up
+        `select id, created_at, company, role, fit, verdict, status, method, follow_up, track
          from applications where owner = $1 order by created_at desc`,
         [owner],
       );
       return rows;
+    },
+
+    /** Queue listings to apply to later. A url already in the tracker, in any status, is skipped. */
+    async queueAdd(items: QueuedListing[]) {
+      const added: string[] = [];
+      const skipped: { url: string; id: string }[] = [];
+      for (const item of items) {
+        const { rows: found } = await sql.query<{ id: string }>(
+          "select id from applications where owner = $1 and url = $2 limit 1",
+          [owner, item.url],
+        );
+        if (found[0]) {
+          skipped.push({ url: item.url, id: found[0].id });
+          continue;
+        }
+        const id = randomUUID();
+        await sql.query(
+          `insert into applications (id, owner, company, role, url, track, notes, status, created_at)
+           values ($1, $2, $3, $4, $5, $6, $7, 'queued', clock_timestamp())`,
+          [id, owner, item.company, item.role, item.url, item.track ?? null, item.notes ?? null],
+        );
+        added.push(id);
+      }
+      return { added, skipped };
+    },
+
+    /** Queued listings in the order they will be taken: by the profile's queue_tracks, then oldest first. */
+    async queueList(track?: string) {
+      const { rows } = await sql.query<{ id: string; company: string; role: string; url: string | null; track: string | null }>(
+        `select id, company, role, url, track from applications
+         where owner = $1 and status = 'queued' and ($3::text is null or track = $3)
+         order by array_position($2::text[], track) nulls last, track nulls last, created_at, id`,
+        [owner, await queueTracks(), track ?? null],
+      );
+      return rows;
+    },
+
+    /** Take the next queued listing: it moves to status decoded, so no other session takes it. */
+    async queueNext() {
+      const { rows } = await sql.query<{ id: string; company: string; role: string; url: string | null; track: string | null }>(
+        `update applications set status = 'decoded', updated_at = now()
+         where id = (
+           select id from applications where owner = $1 and status = 'queued'
+           order by array_position($2::text[], track) nulls last, track nulls last, created_at, id
+           limit 1
+         ) and status = 'queued'
+         returning id, company, role, url, track`,
+        [owner, await queueTracks()],
+      );
+      return rows[0] ?? null;
     },
   };
 }

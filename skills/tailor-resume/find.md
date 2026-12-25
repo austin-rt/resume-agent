@@ -45,3 +45,8 @@ For each: the company and role linked to the posting, the quick fit, the pay, wh
 - **The user picks several:** run them as a batch (`SKILL.md`, Batch of listings).
 - **The user turns one down:** save it with `application_save`, status `closed`, with the verdict "Passed" and their reason, so it is not offered again. A pass is not a rejection by the company. When the reason would rule out other listings too, offer to save it as a preference.
 - **The user wants more:** search again, leaving out what was already shown.
+- **The user wants to apply to them later, or to all that fit:** put them in the queue with `queue_add`, each with a track such as `frontend`, `fullstack` or `analyst`. The profile's `queue_tracks` list sets the order sections are taken in; save it with `profile_update` when the user names one ("front end first, analyst roles last").
+
+## The queue
+
+Listings waiting to be applied to are applications with status `queued`. `queue_list` shows them in the order they will be taken. `queue_next` takes the first one and moves it to `decoded`, so two sessions never take the same listing; it then becomes the listing in step 1 of `SKILL.md`, updated by its id rather than saved again. Started with nothing specific while the queue holds listings, say how many wait in each track and take the next one, unless the user asked for a new search.

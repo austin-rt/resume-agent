@@ -23,6 +23,7 @@ The `resume-agent` MCP server holds everything. Never keep the library in a file
 | `library_get` | The exact wording of the entries chosen. Every resume line is quoted from here |
 | `library_save` | Draft or confirmed entries |
 | `application_save`, `application_get`, `application_list` | One record per application, and the tracker |
+| `queue_add`, `queue_list`, `queue_next` | Listings waiting to be applied to, in sections taken in the profile's `queue_tracks` order (`find.md`, The queue) |
 | `timeline_check` | Gaps and crowding in the roles a resume shows |
 | `pdf_render` | The PDF |
 
