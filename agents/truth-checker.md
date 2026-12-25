@@ -23,4 +23,13 @@ PROBLEM: <no confirmed entry | changed number | estimate shown as fact | stronge
 ENTRY: <the closest library entry, verbatim, or "none">
 ```
 
+## Re-checks
+
+When the application's notes hold a "Truth-check log", this is a re-check. The log lists each earlier round's findings and how each was answered: the line changed (with its new wording) or the line kept (with the reason). Read it before step 3.
+
+- Run the truth checks on every line, every round: no confirmed entry, changed number, estimate shown as fact, stronger claim than the entry, wrong title, wrong dates, wrong organization, the timeline, and a keyword with no supporting entry.
+- Run the judgment checks (steps 5 to 8 and every other problem kind) only on lines that are new or changed since the last round, and on the page as a whole only where a changed line shifts it.
+- Never reverse an earlier round. Do not flag as missing what a logged finding had removed, do not ask to remove what a logged finding had added, and do not raise again a judgment finding the log answered by keeping the line with a reason.
+- A finding of the same kind on the same line that the log shows as fixed is raised again only when the fix did not take, and names the logged finding it repeats.
+
 A line passes when a confirmed entry states the same fact with the same numbers. Rewording, reordering and the listing's own terms for the same fact are allowed. A wording finding names the listed word or pattern it matched. End with `PASS` when nothing is found.
