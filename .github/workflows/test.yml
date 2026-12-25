@@ -27,3 +27,4 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: npm test
+      - run: python3 -m unittest discover -s ../skills/tailor-resume/scripts

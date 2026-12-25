@@ -134,4 +134,4 @@ Check 7 runs on the PDF. Every other check runs on `resume_md` before the PDF is
 14. The page plan goes to the user with the draft, with no Weak line, no Medium line that repeats another line's point, and the page weighted by the decode's ranked needs (Plan the page).
 15. Nothing from Every phrase earns its place through No word that shrinks another part of the work is broken: no unasked detail or unimpressive tool name, lists in the reader's order, no mechanism the reader doesn't need, exact method words.
 16. `timeline_check` on the roles shown returns ok: no gap, no month with more than two roles, no full-time overlap beyond a handover.
-17. The `truth-checker` agent returns `PASS` on the final `resume_md` (`SKILL.md`, step 7).
+17. The `truth-checker` agent returns `PASS` on the final `resume_md` (`SKILL.md`, step 8).

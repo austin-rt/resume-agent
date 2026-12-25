@@ -20,7 +20,7 @@ Look at the tools this agent has right now. Never install, sign in or connect an
 |---|---|---|
 | Web search and page fetch | Finds open listings from the user's target roles and location, reads listing links, researches the company and the people to write to | The user pastes the listing and any research |
 | A Chrome-family browser (Chrome, Chromium, Edge or Brave) | Prints the PDF | The user prints the HTML from their own browser |
-| Email (a mail connector or MCP server) | Saves outreach notes as drafts in the user's mail, and finds recognition and outcomes for the evidence store | Notes are given in chat to paste |
+| Email (a mail connector, an MCP server, or IMAP through `scripts/mail.py`) | Saves outreach notes as drafts in the user's mail, and finds recognition and outcomes for the evidence store | Notes are given in chat to paste |
 | Code host, issue tracker, docs or chat | Evidence of what the user built (`resume-evidence`) | The user describes their work, or attaches exports |
 | A password manager the agent supports | Lets the agent sign in to sites the user chooses, such as a job board or an email lookup service | Sign-ins stay with the user |
 
@@ -30,10 +30,34 @@ List what is connected and what is not. For each missing connection, say in one 
 
 ## 4. The basics
 
-Ask for the profile fields the resume needs: name, contact line (email, phone, location, links), the roles they are targeting, and where they can work (remote or a place). Ask for a few messages they have written and sent, so outreach notes can match their voice. Save each with `profile_update`.
+Ask for the profile fields the resume needs: name, contact line (email, phone, location, links), the roles they are targeting, and where they can work (remote or a place). Ask for a few messages they have written and sent, so outreach notes can match their voice. With mail set up, read them from their sent mail instead (`mail.py voice`). Save each with `profile_update`.
 
 ## 5. Save it
 
 Save `setup` to the profile with `profile_update`: the date, each connection with `connected`, `declined` or `later`, and anything the user said about how to use it (which mail account, which organizations are theirs). Later steps read it before using a connection, and never ask about one the user declined.
 
 Then go on to what the user came for. With an empty library, that is building it (`library.md`).
+
+## Email over IMAP
+
+Any mailbox that takes IMAP works with `scripts/mail.py`, beside `SKILL.md`, with Python 3 and nothing to install: Gmail or Fastmail with an app password, or Proton Mail through Proton Mail Bridge. The user writes the settings themselves to `~/.resume-agent/mail.json`, readable only by them (`chmod 600`), and never pastes the password into the chat. `RESUME_AGENT_MAIL` names another file.
+
+```json
+{
+  "host": "imap.gmail.com",
+  "port": 993,
+  "security": "ssl",
+  "user": "sam@example.com",
+  "password": "<app password>",
+  "from": "Sam Lee <sam@example.com>",
+  "folders": { "inbox": "INBOX", "drafts": "[Gmail]/Drafts", "sent": "[Gmail]/Sent Mail" }
+}
+```
+
+`security` is `ssl` or `starttls`. Proton Mail Bridge listens on `127.0.0.1` port 1143 with `starttls` and a certificate of its own, so its settings add `"verify_tls": false`. `folders` may be left out where the mailbox uses `INBOX`, `Drafts` and `Sent`.
+
+| Command | What it does |
+|---|---|
+| `mail.py code --from <sender> --since <time> [--subject <text>] [--wait <seconds>]` | Prints the code in the newest matching inbox message, such as a code a job site emails during an application |
+| `mail.py draft --to <address> --subject <text> --body-file <file>` | Saves a draft. Never sends |
+| `mail.py voice [--count 15] [--match <regex>]` | Prints the user's own words from recent sent mail, quoted replies removed |

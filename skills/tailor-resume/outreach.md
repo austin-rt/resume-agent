@@ -23,7 +23,7 @@ Email is the default. A professional network's message is for when no address ca
 
 ## Research before writing
 
-An informed question needs the user to know what the product is and how people use it. Before drafting:
+An informed question needs the user to know what the product is and how people use it. Start from the application's "Company deep dive" (`research.md`): its findings are what a note's point is drawn from, and its open questions are where a note's questions start. Then fill in what it leaves out:
 
 - **The product as people use it.** What it looks like, who uses it and how a session or workflow runs, from the company's own pages, photos, videos and reviews. Say which photos are real and which are renders.
 - **The top person in their own words.** Interviews, podcasts and press about how they build and lead.
@@ -36,8 +36,8 @@ The user's time goes on what a note says and the spirit of it, never on its phra
 
 1. **Get the user's rough take first.** For each person, ask for a line or two, as rough as they like, spoken or typed: why they applied, in one honest sentence, what they want to learn from this person, and anything they want this person to know about them. Where they already said it in the conversation, use that and ask nothing.
 2. **Write what they mean, not what they said.** A rough take is spoken off the cuff: it rambles, repeats and starts over. Take its substance and its spirit, what the user wants to know and why it matters to them, and write it direct, succinct and sincere. Their phrasing is raw material, never the wording to keep. Add only what the research supplies, such as a name or a figure.
-3. **Run the `humanizer` skill on the draft,** with the user's own sent messages as its voice sample (`setup.md`, The basics). It returns only the finished note.
-4. **Have it scored before showing it.** Delegate a fresh agent that gets only the note and the user's voice sample, never how the note was written, since a writer grades its own draft generously. Where the host cannot start agents, score it in a separate pass that reads only the note. The scorer rates the note 1 to 10 on each of: directness (statements, not announcements), rhythm (varied, not metronomic), trust (respects the reader), authenticity (sounds like this person) and density (nothing cuttable). The note passes at 45 of 50 or more with no dimension below 8. Below that, revise against what the scorer named and score it again, at most three rounds. A note still short after three rounds goes to the user with its weakest dimension named. The cap is only on the agent's own rounds. The user revises as often as they like. The scale is adapted from [stop-slop](https://github.com/hardikpandya/stop-slop).
+3. **Run the `humanizer` skill on the draft,** with the user's own sent messages as its voice sample (`setup.md`, The basics), read from their sent mail with `scripts/mail.py voice` where it is set up. It returns only the finished note.
+4. **Have it scored before showing it.** Delegate a fresh agent that gets only the note and the user's voice sample, never how the note was written, since a writer grades its own draft generously. Where the host cannot start agents, score it in a separate pass that reads only the note. The scorer rates the note 1 to 10 on each of: directness (statements, not announcements), rhythm (varied, not metronomic), trust (respects the reader), authenticity (sounds like this person) and density (nothing cuttable). The note passes at 45 of 50 or more with no dimension below 8. Below that, revise against what the scorer named and score it again, at most three rounds. A note still short after three rounds is saved as a draft like any other, with its weakest dimension named to the user. The cap is only on the agent's own rounds. The user revises as often as they like. The scale is adapted from [stop-slop](https://github.com/hardikpandya/stop-slop).
 5. **Check it against the rules below,** then show it.
 6. **Keep what the user teaches.** When the user corrects how a note sounds, save the correction to the profile's `rules` with `profile_update`, so the next note starts from it.
 
@@ -109,7 +109,7 @@ The peer owes the user nothing and decides nothing. What they know that no one e
 
 ## Sending
 
-Every note is a draft until the user says to send that note. With a mail connection, save it as a draft in the user's mail. Without one, give it in the chat to paste. Nothing is sent, posted or requested on their behalf without that go, since a message to a person cannot be taken back. Work on one note at a time with the user. The top person's note names the other two, so theirs go out within a few days of it.
+Every note is a draft until the user says to send that note. With a mail connection, save it as a draft in the user's mail: over IMAP, `scripts/mail.py draft --to <address> --subject <subject> --body-file <file>`, which replaces an earlier draft with the same address and subject. Without one, give it in the chat to paste. Nothing is sent, posted or requested on their behalf without that go, since a message to a person cannot be taken back. Work on one note at a time with the user. The top person's note names the other two, so theirs go out within a few days of it.
 
 ## Follow up
 
