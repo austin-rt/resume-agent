@@ -54,10 +54,10 @@ Any mailbox that takes IMAP works with `scripts/mail.py`, beside `SKILL.md`, wit
 }
 ```
 
-`security` is `ssl` or `starttls`. Proton Mail Bridge listens on `127.0.0.1` port 1143 with `starttls` and a certificate of its own, so its settings add `"verify_tls": false`. `folders` may be left out where the mailbox uses `INBOX`, `Drafts` and `Sent`.
+`security` is `ssl` or `starttls`. Proton Mail Bridge listens on `127.0.0.1` port 1143 with `starttls` and a certificate of its own, so its settings add `"verify_tls": false`. `folders` may be left out where the mailbox uses `INBOX`, `Drafts` and `Sent`. Drafts are saved as HTML in the mail app's own default, Arial 14px, so they open in the composer's rich-text mode rather than in plain text's monospaced font. `font` sets another CSS font, matched to how the user's own sent mail is written.
 
 | Command | What it does |
 |---|---|
 | `mail.py code --from <sender> --since <time> [--subject <text>] [--wait <seconds>]` | Prints the code in the newest matching inbox message, such as a code a job site emails during an application |
-| `mail.py draft --to <address> --subject <text> --body-file <file>` | Saves a draft. Never sends |
+| `mail.py draft --to <address> --subject <text> --body-file <file>` | Saves an HTML draft from a plain-text file. Never sends |
 | `mail.py voice [--count 15] [--match <regex>]` | Prints the user's own words from recent sent mail, quoted replies removed |

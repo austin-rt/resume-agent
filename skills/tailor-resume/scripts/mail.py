@@ -4,7 +4,7 @@
   mail.py code --from <sender text> --since <ISO time or Unix seconds> [--subject <text>] [--wait <seconds>]
       Prints the subject and the first code in the newest matching inbox message (a sign-in or verification code).
   mail.py draft --to <address or ''> --subject <text> --body-file <path>
-      Saves a plain-text draft in the Drafts folder. A draft with the same To and Subject is replaced.
+      Saves an HTML draft, in the composer's own font, in the Drafts folder. A draft with the same To and Subject is replaced.
   mail.py voice [--count 15] [--match <regex>]
       Prints the user's own words from recent sent mail, quoted replies removed, as a voice sample.
 
@@ -12,6 +12,7 @@ Reads ~/.resume-agent/mail.json, or the file RESUME_AGENT_MAIL names (setup.md, 
 """
 import argparse
 import email
+import html
 import email.policy
 import email.utils
 import imaplib
@@ -28,6 +29,7 @@ from pathlib import Path
 CODE = re.compile(r'\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{6,8}\b')
 QUOTED = re.compile(r'\n\s*On .{5,160}wrote:|\n-{2,} ?Original Message|\n>|\nSent from my')
 FOLDERS = {'inbox': 'INBOX', 'drafts': 'Drafts', 'sent': 'Sent'}
+DRAFT_FONT = 'font-family: Arial, sans-serif; font-size: 14px;'
 
 
 def load_config():
@@ -63,6 +65,13 @@ def find_code(text):
     text = re.sub(r'<(style|script)\b.*?</\1>', ' ', text, flags=re.S | re.I)
     match = CODE.search(re.sub('<[^>]+>', ' ', text))
     return match.group() if match else None
+
+
+def to_html(text, font=DRAFT_FONT):
+    """Plain text as the HTML a mail app's own composer writes, so the draft opens in rich-text mode."""
+    paragraphs = re.split(r'\n\s*\n', text.strip())
+    body = '<br><br>'.join('<br>'.join(html.escape(line) for line in p.splitlines()) for p in paragraphs)
+    return f'<div style="{font}">{body}</div>'
 
 
 def own_words(text):
@@ -119,7 +128,8 @@ def draft(config, args):
     msg['Subject'] = args.subject
     msg['Date'] = email.utils.formatdate(localtime=True)
     msg['Message-ID'] = email.utils.make_msgid(domain=email.utils.parseaddr(sender)[1].split('@')[-1])
-    msg.set_content(Path(args.body_file).read_text())
+    # A text/plain draft opens in the composer's plain-text mode, in a monospaced font.
+    msg.set_content(to_html(Path(args.body_file).read_text(), config.get('font', DRAFT_FONT)), subtype='html')
     folder = config['folders']['drafts']
     imap = connect(config)
     imap.select(mailbox(folder))

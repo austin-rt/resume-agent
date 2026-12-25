@@ -1,6 +1,6 @@
 import unittest
 
-from mail import find_code, mailbox, own_words, parse_since
+from mail import DRAFT_FONT, find_code, mailbox, own_words, parse_since, to_html
 
 
 class FindCode(unittest.TestCase):
@@ -34,6 +34,20 @@ class OwnWords(unittest.TestCase):
 
     def test_cuts_mobile_signature(self):
         self.assertEqual(own_words('Talk soon\nSent from my iPhone'), 'Talk soon')
+
+
+class ToHtml(unittest.TestCase):
+    def test_paragraphs_and_lines(self):
+        self.assertEqual(
+            to_html('Hey Dana,\n\nFirst line\nsecond line\n\nSam\n'),
+            f'<div style="{DRAFT_FONT}">Hey Dana,<br><br>First line<br>second line<br><br>Sam</div>',
+        )
+
+    def test_escapes_markup(self):
+        self.assertIn('Q&amp;A &lt;team&gt;', to_html('Q&A <team>'))
+
+    def test_font_from_settings(self):
+        self.assertTrue(to_html('Hi', 'font-family: Georgia;').startswith('<div style="font-family: Georgia;">'))
 
 
 class Helpers(unittest.TestCase):
