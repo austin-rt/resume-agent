@@ -95,6 +95,7 @@ create table if not exists applications (
   updated_at timestamptz not null default now()
 );
 create index if not exists applications_owner on applications (owner);
+alter table applications add column if not exists track text;
 `;
 
 /** Opens a local PGlite database (in memory when dataDir is undefined) with the schema applied. */

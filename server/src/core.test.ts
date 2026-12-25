@@ -127,6 +127,40 @@ test("a new application without company and role is refused", async () => {
   await assert.rejects(store.saveApplication({ listing: "only a listing" }), /needs company and role/);
 });
 
+test("the queue takes sections in the profile's order, then oldest first, then listings with no section", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await store.updateProfile({ queue_tracks: ["frontend", "fullstack", "analyst"] });
+  await store.queueAdd([
+    { company: "A", role: "Analyst", url: "u/a", track: "analyst" },
+    { company: "B", role: "Full stack", url: "u/b", track: "fullstack" },
+    { company: "C", role: "No section", url: "u/c" },
+    { company: "D", role: "Front end", url: "u/d", track: "frontend" },
+    { company: "E", role: "Front end", url: "u/e", track: "frontend" },
+  ]);
+  assert.deepEqual((await store.queueList()).map((q) => q.company), ["D", "E", "B", "A", "C"]);
+  assert.deepEqual((await store.queueList("frontend")).map((q) => q.company), ["D", "E"]);
+});
+
+test("taking from the queue moves the listing out of it, and an empty queue gives null", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await store.queueAdd([{ company: "A", role: "Engineer", url: "u/a", track: "frontend" }]);
+  const next = await store.queueNext();
+  assert.equal(next?.company, "A");
+  assert.equal((await store.getApplication(next!.id))?.status, "decoded");
+  assert.equal(await store.queueNext(), null);
+});
+
+test("queueing a url already in the tracker skips it", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  const { id } = await store.saveApplication({ company: "A", role: "Engineer", url: "u/a", status: "applied" });
+  const result = await store.queueAdd([
+    { company: "A", role: "Engineer", url: "u/a" },
+    { company: "B", role: "Engineer", url: "u/b" },
+  ]);
+  assert.deepEqual(result.skipped, [{ url: "u/a", id }]);
+  assert.equal(result.added.length, 1);
+});
+
 test("hybrid search follows the reranker even when all its scores are negative", async () => {
   const sql = await openLocalDb();
   // Prefers whichever text contains "pick", with every score below zero like a real cross-encoder's.

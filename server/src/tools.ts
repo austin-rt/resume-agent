@@ -156,13 +156,37 @@ export function registerTools(server: McpServer, store: Store, outputDir: string
       resume_html: z.string().nullable().optional(),
       cover_letter: z.string().nullable().optional(),
       notes: z.string().nullable().optional(),
-      status: z.enum(["decoded", "applied", "interviewing", "offer", "closed"]).optional(),
+      status: z.enum(["queued", "decoded", "applied", "interviewing", "offer", "closed"]).optional(),
       fit: z.string().nullable().optional(),
       verdict: z.string().nullable().optional(),
       method: z.string().nullable().optional(),
       follow_up: z.string().nullable().optional(),
+      track: z.string().nullable().optional().describe("The queue section, such as frontend, fullstack or analyst"),
     },
   }, async (app) => json(await store.saveApplication(app)));
+
+  server.registerTool("queue_add", {
+    description: "Queue listings to apply to later, each as an application with status queued. A url already in the tracker, in any status, is skipped and reported.",
+    inputSchema: {
+      items: z.array(z.object({
+        company: z.string(),
+        role: z.string(),
+        url: z.string(),
+        track: z.string().nullable().optional().describe("The queue section, such as frontend, fullstack or analyst. The profile's queue_tracks sets the order sections are taken in"),
+        notes: z.string().nullable().optional().describe("Why it fits, or a doubt to check"),
+      })).min(1),
+    },
+  }, async ({ items }) => json(await store.queueAdd(items)));
+
+  server.registerTool("queue_list", {
+    description: "The queued listings in the order they will be taken: sections in the profile's queue_tracks order, then sections it does not name, then listings with no section, oldest first within each.",
+    inputSchema: { track: z.string().optional() },
+  }, async ({ track }) => json(await store.queueList(track)));
+
+  server.registerTool("queue_next", {
+    description: "Take the next queued listing. It moves to status decoded, so no other session takes it. Returns null when the queue is empty.",
+    inputSchema: {},
+  }, async () => json(await store.queueNext()));
 
   server.registerTool("application_get", {
     description: "Read one application in full.",
