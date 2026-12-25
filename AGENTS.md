@@ -13,6 +13,6 @@ Builds truthful resumes tailored to one job listing at a time, from a library of
 
 - The npm package is in `server/`. Keep `package.json` and its lockfile out of the root: Claude Code installs npm packages into every version of a plugin whose root holds both. `npm pack` copies in the skills, agents and docs it ships.
 - `npm test` in `server/` builds with `tsc` and runs `node --test` on `dist/`.
-- `server/src/` holds the store (`store.ts`), hybrid search (`search.ts`, `rank.ts`), the timeline check (`timeline.ts`), PDF printing (`pdf.ts`) and the MCP tools (`tools.ts`). `index.ts` exports all of it for apps that use the store without MCP.
+- `server/src/` holds the store (`store.ts`), hybrid search (`search.ts`, `rank.ts`), the timeline check (`timeline.ts`), PDF printing (`pdf.ts`) and the MCP tools (`tools.ts`). The MCP server (`mcp.ts`) runs each store call in a child process (`child.ts`, `worker.ts`) that ends once it has answered, so the server holds none of the memory the database and models take. `index.ts` exports all of it for apps that use the store without MCP.
 - Every table has an `owner` column and every query filters on it, so one database can serve many people.
 - Skills and agents are plain markdown, shared by every agent's manifest: `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `gemini-extension.json`.

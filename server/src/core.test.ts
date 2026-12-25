@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { EMBEDDING_DIMS, openLocalDb } from "./db.js";
-import type { Embedder } from "./models.js";
+import { execFileSync } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { test, type TestContext } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { runInChild } from "./child.js";
+import { EMBEDDING_DIMS, openLocalDb } from "./db.js";
+import type { Embedder } from "./models.js";
 import { withLock } from "./lock.js";
 import { splitSections } from "./markdown.js";
 import { mmr, rrf } from "./rank.js";
@@ -295,4 +300,49 @@ test("mmr treats an item with no embedding as unlike everything", () => {
     { id: "same-as-a", relevance: 0.4, embedding: [1, 0] },
   ], 2);
   assert.deepEqual(picked.map((p) => p.id), ["a", "none"]);
+});
+
+/** Starts the MCP server on a folder of its own and calls its tools the way an agent does. */
+async function startServer(t: TestContext) {
+  const client = new Client({ name: "test", version: "1" });
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [fileURLToPath(new URL("./mcp.js", import.meta.url))],
+    env: { ...process.env as Record<string, string>, RESUME_AGENT_HOME: await mkdtemp(join(tmpdir(), "ra-home-")) },
+  });
+  await client.connect(transport);
+  t.after(() => client.close());
+  return {
+    pid: transport.pid!,
+    call: async (name: string, args: Record<string, unknown> = {}) => {
+      const { isError, content } = await client.callTool({ name, arguments: args });
+      return { isError: isError ?? false, text: (content as { text: string }[])[0].text };
+    },
+  };
+}
+
+test("the server gives a call's memory back once it has answered", async (t) => {
+  const server = await startServer(t);
+  const megabytes = () => Number(execFileSync("ps", ["-o", "rss=", "-p", String(server.pid)]).toString()) / 1024;
+  const idle = megabytes();
+  for (let i = 0; i < 10; i++) await server.call("profile_get");
+  const grown = megabytes() - idle;
+  assert.ok(grown < 100, `grew by ${Math.round(grown)} MB`);
+});
+
+test("the server keeps what one call saved for the next", async (t) => {
+  const server = await startServer(t);
+  await server.call("profile_update", { patch: { name: "Sam" } });
+  assert.deepEqual(JSON.parse((await server.call("profile_get")).text), { name: "Sam" });
+});
+
+test("the server answers a refused call with its reason", async (t) => {
+  const server = await startServer(t);
+  assert.deepEqual(await server.call("application_save", { id: "missing", status: "applied" }), { isError: true, text: "No application missing" });
+});
+
+test("a call whose process dies fails instead of waiting forever", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "ra-child-")), "dies.mjs");
+  await writeFile(path, "process.once('message', () => process.exit(1));");
+  await assert.rejects(runInChild(pathToFileURL(path), {}), /ended without answering/);
 });
