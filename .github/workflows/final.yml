@@ -1,0 +1,36 @@
+name: final
+on: { push: { branches: [bench-26] } }
+jobs:
+  answers:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: before }
+      - uses: actions/checkout@v4
+        with: { ref: search-memory, path: after }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: for d in before after; do (cd $d/server && npm ci && npx tsc -p tsconfig.json); done
+      - run: |
+          cd bench
+          node answers.mjs ../after/server h-after after.json
+          node answers.mjs ../before/server h-before before.json
+          node same.mjs before.json after.json
+  peak:
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { words: [500, 0] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: search-memory, path: after }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: cd after/server && npm ci && npx tsc -p tsconfig.json
+      - run: |
+          sed -i '' 's/const results = \[\];/const results = []; console.log("batches", items.length, size);/' after/server/dist/models.js
+          cd bench; w=${{ matrix.words }}
+          run() { /usr/bin/time -l node peak.mjs ../after/server/dist "$@" 2>t.txt | uniq -c || tail -5 t.txt; awk '/peak memory footprint/{printf "   peak %.0f MB\n",$1/1e6}' t.txt; }
+          run db add $w; run db search $w 5 100; run db search $w 8 100

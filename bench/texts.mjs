@@ -18,4 +18,5 @@ export function text(i, words) {
 export const queries = [
   "reduced checkout latency and payment failures", "shipped a react native app to both stores",
   "led an incident and rolled back a deploy", "mentored engineers and ran interviews", "made components accessible with design tokens",
+  "tuned a slow postgres query", "planned a sprint with the team", "fixed a crash in the offline simulator",
 ];

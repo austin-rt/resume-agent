@@ -2,7 +2,8 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { text, queries } from "./texts.mjs";
+import { text, queries as all } from "./texts.mjs";
+const queries = all.slice(0, 5);
 const [server, home, out, big] = process.argv.slice(2);
 const sdk = (f) => import(pathToFileURL(resolve(server, "node_modules/@modelcontextprotocol/sdk/dist/esm/client", f)).href);
 const { Client } = await sdk("index.js"), { StdioClientTransport } = await sdk("stdio.js");
