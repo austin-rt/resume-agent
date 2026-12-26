@@ -22,6 +22,7 @@ Look at the tools this agent has right now. Never install, sign in or connect an
 | A Chrome-family browser (Chrome, Chromium, Edge or Brave) | Prints the PDF | The user prints the HTML from their own browser |
 | Email (a mail connector, an MCP server, or IMAP through `scripts/mail.py`) | Saves outreach notes as drafts in the user's mail, and finds recognition and outcomes for the evidence store | Notes are given in chat to paste |
 | Code host, issue tracker, docs or chat | Evidence of what the user built (`resume-evidence`) | The user describes their work, or attaches exports |
+| The user's professional network connections, as the export the network gives them (LinkedIn: Settings, Data privacy, Get a copy of your data, Connections) | Puts listings at companies where they know someone first, and drafts a note asking that person for an introduction (`outreach.md`, Someone the user knows). Save the file's path to the profile's `connections` | Listings are ranked without it |
 | A password manager the agent supports | Lets the agent sign in to sites the user chooses, such as a job board or an email lookup service | Sign-ins stay with the user |
 
 ## 3. Offer the missing ones

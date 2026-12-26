@@ -28,20 +28,23 @@ An informed question needs the user to know what the product is and how people u
 - **The product as people use it.** What it looks like, who uses it and how a session or workflow runs, from the company's own pages, photos, videos and reviews. Say which photos are real and which are renders.
 - **The top person in their own words.** Interviews, podcasts and press about how they build and lead.
 - **Figures from the company's own pages.** A price or number from the company's own page shows the user checked the source, where the figure press articles repeat shows they skimmed. Round the way people speak (a 4,950 price becomes "5,000").
+- **Past the surface.** A note is built on something the person made or said, or a decision the company made, read closely enough to have a real reaction to it: a talk, a post, a design choice in the product, a trade-off in its docs, the product used. What a headline, the listing or a repository's commit count shows is the surface, and a note built on it reads as if it came from a search. The note never says how the person was found and never cites their commit history or activity.
 - **Show the research first,** with links, so the user can read it. Then ask which point stuck with them. The note is built on the point the user names, never one the agent picked.
 
 ## How each note gets written
 
 The user's time goes on what a note says and the spirit of it, never on its phrasing. A note built from the agent's research takes round after round of rewording. One built from what the user means, and written well, does not.
 
-1. **Get the user's rough take first.** For each person, ask for a line or two, as rough as they like, spoken or typed: why they applied, in one honest sentence, what they want to learn from this person, and anything they want this person to know about them. Where they already said it in the conversation, use that and ask nothing.
+1. **Get the user's rough take first.** For each person, ask for a line or two, as rough as they like, spoken or typed: why they applied, in one honest sentence, what they want to learn from this person, and anything they want this person to know about them. Where they already said it in the conversation, or the profile's `outreach_questions` says what they want from this role, use that and ask nothing.
 2. **Write what they mean, not what they said.** A rough take is spoken off the cuff: it rambles, repeats and starts over. Take its substance and its spirit, what the user wants to know and why it matters to them, and write it direct, succinct and sincere. Their phrasing is raw material, never the wording to keep. Add only what the research supplies, such as a name or a figure.
 3. **Run the `humanizer` skill on the draft,** with the user's own sent messages as its voice sample (`setup.md`, The basics), read from their sent mail with `scripts/mail.py voice` where it is set up. It returns only the finished note.
-4. **Have it scored before showing it.** Delegate a fresh agent that gets only the note and the user's voice sample, never how the note was written, since a writer grades its own draft generously. Where the host cannot start agents, score it in a separate pass that reads only the note. The scorer rates the note 1 to 10 on each of: directness (statements, not announcements), rhythm (varied, not metronomic), trust (respects the reader), authenticity (sounds like this person) and density (nothing cuttable). The note passes at 45 of 50 or more with no dimension below 8. Below that, revise against what the scorer named and score it again, at most three rounds. A note still short after three rounds is saved as a draft like any other, with its weakest dimension named to the user. The cap is only on the agent's own rounds. The user revises as often as they like. The scale is adapted from [stop-slop](https://github.com/hardikpandya/stop-slop).
+4. **Have it scored before showing it.** Delegate a fresh agent that gets only the note and the user's voice sample, never how the note was written, since a writer grades its own draft generously. Where the host cannot start agents, score it in a separate pass that reads only the note. The scorer rates the note 1 to 10 on each of: directness (statements, not announcements), rhythm (varied, not metronomic), trust (respects the reader), authenticity (sounds like this person) and density (nothing cuttable). It also names anything that reads stilted or templated: narrated research ("from your commits ..."), a stock phrase another note could carry unchanged, or a point any reader of the homepage could make. Each one it names caps authenticity at 7. The note passes at 45 of 50 or more with no dimension below 8. Below that, revise against what the scorer named and score it again, at most three rounds. A note still short after three rounds is saved as a draft like any other, with its weakest dimension named to the user. The cap is only on the agent's own rounds. The user revises as often as they like. The scale is adapted from [stop-slop](https://github.com/hardikpandya/stop-slop).
 5. **Check it against the rules below,** then show it.
 6. **Keep what the user teaches.** When the user corrects how a note sounds, save the correction to the profile's `rules` with `profile_update`, so the next note starts from it.
 
 ## What every note does
+
+- **Natural and freeform.** The note reads the way the user would write to someone whose work they find interesting: a few plain sentences, with the reason for writing and what they want to learn. It may follow its role's pattern (What each person is asked) at every company, since the user wants to know much the same things from each role. What changes is the one specific thing it is built on, and the wording around it. A guess the research supports may be said plainly, followed by an informed question.
 
 - **Genuine curiosity.** Every question is one the user wants answered for its own sake. Test: would they still want the answer if the role were filled tomorrow? A question asked to flatter, to look smart or to show off what the user knows fails. Questions start from what the user has said they care about in this kind of work: in the conversation, the profile, or the stories in their library. Where they have not said, ask them what they want to learn from each person before drafting. A question the research makes possible but the user never raised is not theirs.
 - **A plain opening that carries on.** The honest reason for writing comes first, in one sentence that runs into the next thought: "I recently applied for the <role> at <company> because <a short, honest reason about the product>, and ..." or "I recently came across the <role> at <company>, and as I read more about ...". No hook and no clever line. A short sentence standing alone reads choppy. When no good opening comes, the plain one is right.
@@ -59,7 +62,7 @@ The user's time goes on what a note says and the spirit of it, never on its phra
 
 ## What each person is asked
 
-No question repeats across the three notes. The examples below are shapes, for an invented company. Never copy their wording.
+Questions about the opening itself, such as why the role is open or who it replaces, belong in interviews, never in a note (the profile's `interview_questions`). The user wants to know much the same things from each role at every company, so a role's question may stay the same from company to company: the profile's `outreach_questions` holds them when the user has set them. No question repeats across the three notes at one company. A CTO is written to as the manager when they run the team the role joins, or as the highest-level person when they are the most senior one the user can reach. The examples below are shapes, for an invented company. Never copy their wording.
 
 ### The highest-level person: vision and leadership
 
@@ -95,17 +98,21 @@ The main question is how they set the team up for success under a real constrain
 The peer owes the user nothing and decides nothing. What they know that no one else will say is how the role's work is handled today and how the team feels about it, which shapes how they will see the person hired.
 
 - **Why the user is asking,** tied to the role: they want to understand what working alongside this person would be like and where the role's work stands today.
-- **The assumption, said plainly, then the questions.** Say straight out what the research suggests and that it is a guess ("it looks like you do a bit of everything, so I'm guessing a lot of the mobile work lands on you today"). Then ask from it: whether that work is a group effort or falls mostly on one person, and whether it is something someone enjoys, a chore, or work they would be glad to hand off. Never dress the observation up ("I noticed X in your headline"), which reads as calculated.
+- **One plain question about the work.** What the work is like day to day and what they like about it, asked the way one engineer asks another, built on one thing in the product or their work that the user found interesting. A guess the research supports may come first, followed by an informed question. Never dress an observation up ("I noticed X in your headline"), which reads as calculated.
 - **One line on the user's range,** when it answers a concern the team may have: what the user prefers, and the wider work they can pitch in on. This is the only line in any note about the user's own work, and it states range, never achievements.
 - **Never assume the relationship.** The user may not be their peer. Word the note so it stays true whatever the team's structure turns out to be.
 - **No technical edge-case question** about how the product works, which reads as showing what the user read. No questions about vision or hiring decisions, and no ask to refer or vouch for the user.
 > Hey Marcus,
 >
-> I recently applied for the Senior Mobile Engineer role at Fieldline, and before going further I wanted to get a sense of what working alongside the team would be like. From your profile it looks like you cover a bit of everything, from the trailer firmware to the app, so I'm guessing a lot of the mobile work lands on you today. Is it mostly yours, or more of a group effort? And is it work you enjoy, or something you'd be glad to hand off? Mobile is where I'm happiest, but I've done a fair amount of backend work and am glad to help wherever it's needed.
+> I recently applied for the Senior Mobile Engineer role at Fieldline. I watched the demo of a trailer planting a row on its own, and I kept wondering what the app looks like from the cab, for a grower with one hand on the wheel and the other on a coffee. Building for someone in that seat sounds like a fun problem.
 >
-> If you have 15 minutes in the next few weeks, I'd love to hear what that work looks like today and what the team is like to work with.
+> If you have 15 minutes in the next few weeks, I'd love to hear what the mobile work is like day to day and what the team is like to work with.
 >
 > Sam
+
+## Someone the user knows
+
+When the user knows someone at the company (the profile's `connections`, or someone they name), that person gets a note too, ahead of the other three: that the user applied for the role, and whether they would be willing to put the user in touch with the hiring manager. It is short and warm, in the user's own voice, and reads as one friend asking another a favor, with no pitch. It goes by email where an address is known, otherwise as a message on the network the user knows them through. Like every note it is a draft the user sends themselves. When the introduction is made, the note to the hiring manager mentions who introduced them.
 
 ## Sending
 

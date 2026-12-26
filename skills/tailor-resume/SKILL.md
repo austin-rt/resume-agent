@@ -49,7 +49,7 @@ Before step 1, read the profile with `profile_get`. Every item in its `rules` li
 9. **Hand it over.** Give the user the PDF and ask them to read it aloud once, start to finish, before sending it. A line they stumble on, or would not say that way in an interview, is rewritten with them and checked again.
 10. **Cover letter, when asked** (`cover-letter.md`).
 11. **Reach out after applying** (`outreach.md`). Applying is not the last step. Once the user has applied, find three people: the highest-level person they can reach, the person who would manage the role, and the closest peer. Start from the company deep dive, research the product as people use it and the top person, then draft a separate email to each, built on genuine questions only that person can answer well. Nothing is sent without the user's go for that note.
-12. **Log it.** Update the application's status, method and follow-up date. Find a confirmed story for each risk and hidden signal the decode named (`interview.md`, Find a story), and save those stories and the numbers most likely to be probed to its notes for interview prep.
+12. **Log it.** Update the application's status, method and follow-up date. Find a confirmed story for each risk and hidden signal the decode named (`interview.md`, Find a story), and save those stories and the numbers most likely to be probed to its notes for interview prep, with the questions the user wants answered in interviews: the profile's `interview_questions`, and the deep dive's open questions no outreach note asked.
 
 A request for one step only ("just decode this", "only the cover letter") runs that step and stops.
 

@@ -35,7 +35,7 @@ Score each one left as `fit.md` says, on its must-haves and its gates, with the 
 
 ## 5. Show the best five
 
-Rank by quick fit, then by how well the listing matches the user's preferences, then by how recently it was posted. Show five, or fewer when fewer pass. Never pad the list with a weak one, and say how many were checked.
+Rank by quick fit, then by how well the listing matches the user's preferences, then by how recently it was posted. Among listings that fit, one at a company where the user knows someone (the profile's `connections`, such as their professional network's connections export) goes first and is flagged with that person's name, since that person can introduce them (`outreach.md`, Someone the user knows). Show five, or fewer when fewer pass. Never pad the list with a weak one, and say how many were checked.
 
 For each: the company and role linked to the posting, the quick fit, the pay, where it can be done from, when it was posted, the strongest reason it fits, and the main gap or flag. A posting more than about two months old is flagged as one that may be stale. Then name the one to start with and why, and ask which to take.
 
