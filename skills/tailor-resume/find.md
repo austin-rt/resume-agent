@@ -12,7 +12,7 @@ Only target roles and location are needed to start. When either is missing, ask 
 
 A query holds only what any job seeker would type: a role title, a level, a public technology name that goes with that role, "remote" or a place, and the kind of employment. Everything else in the profile is applied to the results here, on the user's machine. The user's name, contact details, employers, clients, pay floor, what they avoid and anything worded in the library never go into a query.
 
-Run several queries that differ: each target role, its common other titles, and the public job boards companies post through as well as general search. Keep going until there are enough candidates to fill the list after the checks below, or until new queries stop turning up new listings.
+Run several queries that differ: each target role, its common other titles, and the public job boards companies post through as well as general search. Every listing found on LinkedIn is also a lead to more: read each job in the "More jobs" list LinkedIn shows under that posting, and the "More jobs" under each of those that passes the checks below, until a round turns up nothing new. Keep a record of every job read this way, by its LinkedIn job id, so the overlap between lists is skipped instead of read again. Where the profile's `linkedin_use` allows a signed-in browser, use it, since LinkedIn shows the full list only to a signed-in member. Keep going until there are enough candidates to fill the list after the checks below, or until new queries stop turning up new listings.
 
 Without web search, say so, ask the user to paste or link listings, and go on from step 1 of `SKILL.md`.
 
