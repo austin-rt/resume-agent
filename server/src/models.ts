@@ -24,10 +24,12 @@ const SESSION_OPTIONS = { enableMemPattern: false };
 /** A model takes about 3 GB for 100 texts of 512 tokens, the longest text it reads. */
 const BATCH_TOKENS = 100 * 512;
 
-/** How many texts a model takes at once, given the longest one's tokens. Scores shift slightly with the batch. */
-function batchSize(longest: number): number {
+/** How many of `count` texts a model takes at once, given the longest one's tokens. Scores shift slightly with the batch. */
+function batchSize(count: number, longest: number): number {
   // WebAssembly has 4 GB of memory at most, and a batch of 240 long texts needs more.
-  return USE_WASM ? 64 : Math.floor(BATCH_TOKENS / longest);
+  if (USE_WASM) return 64;
+  // Even batches, because the runtime keeps extra memory for each new size.
+  return Math.ceil(count / Math.ceil((count * longest) / BATCH_TOKENS));
 }
 
 let transformers: Promise<typeof import("@huggingface/transformers")> | undefined;
@@ -68,7 +70,7 @@ export function localEmbedder(): Embedder {
       const embedder = await extractor;
       const input = kind === "query" ? texts.map((t) => QUERY_PREFIX + t) : texts;
       const longest = embedder.tokenizer(input, { padding: true, truncation: true }).input_ids.dims[1];
-      const vectors = await inBatches(input, batchSize(longest), async (batch) =>
+      const vectors = await inBatches(input, batchSize(input.length, longest), async (batch) =>
         (await embedder(batch, { pooling: "cls", normalize: true })).tolist() as number[][]);
       if (vectors[0].length !== EMBEDDING_DIMS) throw new Error(`Expected ${EMBEDDING_DIMS} dims, got ${vectors[0].length}`);
       return vectors;
@@ -90,7 +92,8 @@ export function localReranker(): Reranker {
       const [tokenizer, model] = await loaded;
       const tokenize = (batch: string[]) =>
         tokenizer(new Array(batch.length).fill(query), { text_pair: batch, padding: true, truncation: true });
-      return inBatches(documents, batchSize(tokenize(documents).input_ids.dims[1]), async (batch) => {
+      const longest = tokenize(documents).input_ids.dims[1];
+      return inBatches(documents, batchSize(documents.length, longest), async (batch) => {
         const { logits } = await model(tokenize(batch));
         return (logits.tolist() as number[][]).map((row) => row[0]);
       });
