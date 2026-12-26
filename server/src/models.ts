@@ -18,8 +18,17 @@ const QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 /** ONNX Runtime ships no native build for Intel Macs since 1.24, so there its WebAssembly build runs the models. */
 const USE_WASM = process.platform === "darwin" && process.arch === "x64";
 
-/** WebAssembly has 4 GB of memory at most, and a batch of 240 long texts needs more. */
-const BATCH_SIZE = USE_WASM ? 64 : Infinity;
+// With memory patterns on, a model's second run of the same size takes a second full block of memory.
+const SESSION_OPTIONS = { enableMemPattern: false };
+
+/** A model takes about 3 GB for 100 texts of 512 tokens, the longest text it reads. */
+const BATCH_TOKENS = 100 * 512;
+
+/** How many texts a model takes at once, given the longest one's tokens. Scores shift slightly with the batch. */
+function batchSize(longest: number): number {
+  // WebAssembly has 4 GB of memory at most, and a batch of 240 long texts needs more.
+  return USE_WASM ? 64 : Math.floor(BATCH_TOKENS / longest);
+}
 
 let transformers: Promise<typeof import("@huggingface/transformers")> | undefined;
 
@@ -55,10 +64,11 @@ export function localEmbedder(): Embedder {
     async embed(texts, kind) {
       if (!texts.length) return [];
       const { pipeline } = await loadTransformers();
-      extractor ??= pipeline("feature-extraction", EMBEDDING_MODEL, { dtype: "q8" });
+      extractor ??= pipeline("feature-extraction", EMBEDDING_MODEL, { dtype: "q8", session_options: SESSION_OPTIONS });
       const embedder = await extractor;
       const input = kind === "query" ? texts.map((t) => QUERY_PREFIX + t) : texts;
-      const vectors = await inBatches(input, BATCH_SIZE, async (batch) =>
+      const longest = embedder.tokenizer(input, { padding: true, truncation: true }).input_ids.dims[1];
+      const vectors = await inBatches(input, batchSize(longest), async (batch) =>
         (await embedder(batch, { pooling: "cls", normalize: true })).tolist() as number[][]);
       if (vectors[0].length !== EMBEDDING_DIMS) throw new Error(`Expected ${EMBEDDING_DIMS} dims, got ${vectors[0].length}`);
       return vectors;
@@ -75,16 +85,13 @@ export function localReranker(): Reranker {
       const { AutoTokenizer, AutoModelForSequenceClassification } = await loadTransformers();
       loaded ??= Promise.all([
         AutoTokenizer.from_pretrained(RERANK_MODEL),
-        AutoModelForSequenceClassification.from_pretrained(RERANK_MODEL, { dtype: "q8" }),
+        AutoModelForSequenceClassification.from_pretrained(RERANK_MODEL, { dtype: "q8", session_options: SESSION_OPTIONS }),
       ]);
       const [tokenizer, model] = await loaded;
-      return inBatches(documents, BATCH_SIZE, async (batch) => {
-        const inputs = tokenizer(new Array(batch.length).fill(query), {
-          text_pair: batch,
-          padding: true,
-          truncation: true,
-        });
-        const { logits } = await model(inputs);
+      const tokenize = (batch: string[]) =>
+        tokenizer(new Array(batch.length).fill(query), { text_pair: batch, padding: true, truncation: true });
+      return inBatches(documents, batchSize(tokenize(documents).input_ids.dims[1]), async (batch) => {
+        const { logits } = await model(tokenize(batch));
         return (logits.tolist() as number[][]).map((row) => row[0]);
       });
     },
