@@ -1,6 +1,6 @@
 {
   "name": "@austinrt/resume-agent",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "An agent layer for building truthful, tailored resumes: skills, agents and an MCP server with a searchable experience library.",
   "keywords": [
     "agent-skills",
@@ -13,7 +13,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.15"
   },
   "bin": {
     "resume-agent-mcp": "dist/mcp.js"

@@ -11,12 +11,14 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: server
     strategy:
       matrix:
+        # The models run on a different runtime on an Intel Mac (models.ts).
+        os: [ubuntu-latest, macos-26-intel]
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4

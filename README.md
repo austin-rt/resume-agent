@@ -67,7 +67,7 @@ The agent then fetches only the entries it chose, and quotes every resume line f
 
 ## Install
 
-Requires Node.js 22 or later. PDFs print through any installed Chrome, Chromium, Edge or Brave.
+Requires Node.js 22.15 or later. PDFs print through any installed Chrome, Chromium, Edge or Brave.
 
 **Claude Code**, as two separate prompts:
 
