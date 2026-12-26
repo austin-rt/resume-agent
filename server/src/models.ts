@@ -1,4 +1,4 @@
-import { registerHooks } from "node:module";
+import module from "node:module";
 import { EMBEDDING_DIMS } from "./db.js";
 
 export interface Embedder {
@@ -15,11 +15,11 @@ const RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2";
 // bge models expect this prefix on queries and none on documents (model card, "Usage").
 const QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
 
-/** WebAssembly has 4 GB of memory at most, and a batch of 240 long texts needs more. */
-const BATCH_SIZE = 64;
-
 /** ONNX Runtime ships no native build for Intel Macs since 1.24, so there its WebAssembly build runs the models. */
 const USE_WASM = process.platform === "darwin" && process.arch === "x64";
+
+/** WebAssembly has 4 GB of memory at most, and a batch of 240 long texts needs more. */
+const BATCH_SIZE = USE_WASM ? 64 : Infinity;
 
 let transformers: Promise<typeof import("@huggingface/transformers")> | undefined;
 
@@ -29,7 +29,7 @@ function loadTransformers() {
 
 async function loadOnWasm() {
   // Transformers.js imports onnxruntime-node whichever runtime it is told to use, so the import itself is redirected.
-  const redirect = registerHooks({
+  const redirect = module.registerHooks({
     resolve: (specifier, context, next) => next(specifier === "onnxruntime-node" ? "onnxruntime-web" : specifier, context),
   });
   try {
