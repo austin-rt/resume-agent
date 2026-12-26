@@ -315,7 +315,8 @@ async function startServer(t: TestContext) {
   return {
     pid: transport.pid!,
     call: async (name: string, args: Record<string, unknown> = {}) => {
-      const { isError, content } = await client.callTool({ name, arguments: args });
+      // The first call that needs a model downloads it, which can take more than the default minute.
+      const { isError, content } = await client.callTool({ name, arguments: args }, undefined, { timeout: 5 * 60_000 });
       return { isError: isError ?? false, text: (content as { text: string }[])[0].text };
     },
   };
