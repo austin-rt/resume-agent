@@ -9,7 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { runInChild } from "./child.js";
 import { EMBEDDING_DIMS, openLocalDb } from "./db.js";
-import type { Embedder } from "./models.js";
+import { inBatches, type Embedder } from "./models.js";
 import { withLock } from "./lock.js";
 import { splitSections } from "./markdown.js";
 import { mmr, rrf } from "./rank.js";
@@ -315,7 +315,8 @@ async function startServer(t: TestContext) {
   return {
     pid: transport.pid!,
     call: async (name: string, args: Record<string, unknown> = {}) => {
-      const { isError, content } = await client.callTool({ name, arguments: args });
+      // The first call that needs a model downloads it, which can take more than the default minute.
+      const { isError, content } = await client.callTool({ name, arguments: args }, undefined, { timeout: 5 * 60_000 });
       return { isError: isError ?? false, text: (content as { text: string }[])[0].text };
     },
   };
@@ -334,6 +335,24 @@ test("the server keeps what one call saved for the next", async (t) => {
   const server = await startServer(t);
   await server.call("profile_update", { patch: { name: "Sam" } });
   assert.deepEqual(JSON.parse((await server.call("profile_get")).text), { name: "Sam" });
+});
+
+test("a long list goes to a model in batches and comes back whole and in order", async () => {
+  const batches: string[][] = [];
+  const answers = await inBatches(["a", "b", "c", "d", "e"], 2, async (batch) => {
+    batches.push(batch);
+    return batch.map((item) => item.toUpperCase());
+  });
+  assert.deepEqual(batches, [["a", "b"], ["c", "d"], ["e"]]);
+  assert.deepEqual(answers, ["A", "B", "C", "D", "E"]);
+});
+
+test("the real models find a saved entry by its meaning", async (t) => {
+  const server = await startServer(t);
+  await server.call("library_save", { kind: "bullet", text: "Rebuilt the checkout page in React" });
+  const saved = JSON.parse((await server.call("library_save", { kind: "bullet", text: "Tuned slow Postgres queries" })).text);
+  const [top] = JSON.parse((await server.call("library_search", { queries: ["database performance"] })).text);
+  assert.equal(top.id, saved.id);
 });
 
 test("the server answers a refused call with its reason", async (t) => {

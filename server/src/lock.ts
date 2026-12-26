@@ -1,5 +1,8 @@
 import { open, readFile, unlink } from "node:fs/promises";
 
+/** Agents save evidence in parallel, and a call with 100 long items holds the lock for half a minute on an Intel Mac. */
+const WAIT_MS = 10 * 60_000;
+
 const alive = (pid: number) => {
   try {
     process.kill(pid, 0);
@@ -14,7 +17,7 @@ const alive = (pid: number) => {
  * Runs `fn` while holding an exclusive lock file, so only one process at a time touches what it
  * guards. A lock left by a process that has exited is taken over. Waits up to `timeoutMs`.
  */
-export async function withLock<T>(path: string, fn: () => Promise<T>, timeoutMs = 60_000): Promise<T> {
+export async function withLock<T>(path: string, fn: () => Promise<T>, timeoutMs = WAIT_MS): Promise<T> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     try {
