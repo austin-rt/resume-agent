@@ -42,6 +42,8 @@ agents (evidence-gatherer,   MCP server ──▶ local Postgres (PGlite + pgvec
 
 **Storage.** Everything lives in [PGlite](https://pglite.dev), Postgres compiled to WebAssembly, running inside Node with the [pgvector](https://github.com/pgvector/pgvector) extension. Every row carries an owner, so the same code can serve one person locally or many people from a hosted Postgres.
 
+To share one library across machines and cloud sessions, set `RESUME_AGENT_DATABASE_URL` to a hosted Postgres that has the pgvector extension, such as a free Supabase or Neon project. The server sets up the tables on start, and Postgres handles sessions working at the same time. Copy an existing local library into it once with `npx -p @austinrt/resume-agent resume-agent-copy-db`, which reads `~/.resume-agent/db` and writes to that address, skipping rows already there.
+
 **Retrieval.** The library and evidence are never pasted into the prompt whole. That would waste your agent's usage and invite it to blur facts together. Each step searches for what it needs:
 
 1. **Query per need.** The skill writes one query per must-have in the listing.

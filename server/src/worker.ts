@@ -1,4 +1,4 @@
-import { withLocalDb } from "./db.js";
+import { withLocalDb, withRemoteDb, type Sql } from "./db.js";
 import { localEmbedder, localReranker } from "./models.js";
 import { createStore, type Store } from "./store.js";
 
@@ -14,10 +14,12 @@ const reranker = process.env.RESUME_AGENT_RERANK === "off" ? null : localReranke
 process.once("message", async ({ dbDir, method, args }: StoreCall) => {
   let reply: { result: unknown } | { error: string };
   try {
-    // Every Claude session with the plugin starts its own server on the same folder, so each call
-    // takes the folder's lock and opens the database only for that call (db.ts, withLocalDb).
-    const result = await withLocalDb(dbDir, (sql) =>
-      (createStore(sql, localEmbedder(), reranker)[method] as (...a: unknown[]) => Promise<unknown>)(...args));
+    // A hosted database is shared through RESUME_AGENT_DATABASE_URL. Otherwise every Claude session with the
+    // plugin starts its own server on the same folder, so each call takes the folder's lock and opens the
+    // database only for that call (db.ts, withLocalDb).
+    const url = process.env.RESUME_AGENT_DATABASE_URL?.trim();
+    const call = (sql: Sql) => (createStore(sql, localEmbedder(), reranker)[method] as (...a: unknown[]) => Promise<unknown>)(...args);
+    const result = await (url ? withRemoteDb(url, call) : withLocalDb(dbDir, call));
     reply = { result };
   } catch (error) {
     reply = { error: (error as Error).message };

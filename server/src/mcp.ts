@@ -13,12 +13,15 @@ const home = process.env.RESUME_AGENT_HOME ?? join(homedir(), ".resume-agent");
 await mkdir(home, { recursive: true });
 
 const dbDir = join(home, "db");
+const url = process.env.RESUME_AGENT_DATABASE_URL?.trim();
+// Sets up a hosted database's schema once; each call's child then opens its own connection (worker.ts).
+if (url) await (await (await import("./db.js")).openRemoteDb(url)).close();
 const worker = new URL("./worker.js", import.meta.url);
 const store = new Proxy({} as Store, {
   get: (_target, method: keyof Store) =>
     (...args: unknown[]) => runInChild(worker, { dbDir, method, args } satisfies StoreCall),
 });
 
-const server = new McpServer({ name: "resume-agent", version: "0.1.5" });
+const server = new McpServer({ name: "resume-agent", version: "0.1.6" });
 registerTools(server, store, home);
 await server.connect(new StdioServerTransport());

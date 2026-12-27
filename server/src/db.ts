@@ -1,5 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
+import pg from "pg";
 import { withLock } from "./lock.js";
 
 /** The subset of a Postgres client the store needs. PGlite locally; a hosted Postgres client can match it. */
@@ -118,4 +119,66 @@ export async function withLocalDb<T>(dataDir: string, fn: (sql: Sql) => Promise<
       await db.close();
     }
   });
+}
+
+
+/**
+ * A hosted Postgres with pgvector (Supabase, Neon, a home server), shared by every call in this process.
+ * Postgres handles concurrent sessions itself, so no lock file is taken.
+ */
+export async function openRemoteDb(url: string, setup = true): Promise<Sql & { close(): Promise<void> }> {
+  const pool = new pg.Pool({ connectionString: url, max: 4, idleTimeoutMillis: 30_000 });
+  const db = {
+    query: async <T = Record<string, unknown>>(text: string, params?: unknown[]) =>
+      ({ rows: (await pool.query(text, params)).rows as T[] }),
+    exec: (text: string) => pool.query(text),
+    close: () => pool.end(),
+  };
+  if (setup) await db.exec(SCHEMA);
+  return db;
+}
+
+/** Runs `fn` against the hosted database named by `url`, whose schema the server set up at start. */
+export async function withRemoteDb<T>(url: string, fn: (sql: Sql) => Promise<T>): Promise<T> {
+  const db = await openRemoteDb(url, false);
+  try {
+    return await fn(db);
+  } finally {
+    await db.close();
+  }
+}
+
+const TABLES = [...SCHEMA.matchAll(/create table if not exists (\w+)/g)].map((m) => m[1]);
+
+/**
+ * Copies every row of the store's tables from one database to another, in schema order so references
+ * resolve, to move a library from this machine to a hosted database or back. A row whose key is already
+ * there is left as it is, so the copy can be run again safely.
+ */
+export async function copyDb(from: Sql, to: Sql): Promise<Record<string, number>> {
+  const copied: Record<string, number> = {};
+  for (const table of TABLES) {
+    const { rows: cols } = await from.query<{ column_name: string; udt_name: string }>(
+      `select column_name, udt_name from information_schema.columns
+       where table_schema = 'public' and table_name = $1 and is_generated = 'NEVER' order by ordinal_position`,
+      [table],
+    );
+    const names = cols.map((c) => c.column_name);
+    const { rows } = await from.query<Record<string, unknown>>(`select ${names.join(", ")} from ${table}`);
+    let n = 0;
+    for (const row of rows) {
+      // A driver sends a JS array or string as a Postgres array or text, so jsonb values go as JSON text.
+      const values = cols.map(({ column_name, udt_name }) => {
+        const v = row[column_name];
+        return udt_name === "jsonb" ? JSON.stringify(v) : v;
+      });
+      const { rows: inserted } = await to.query(
+        `insert into ${table} (${names.join(", ")}) values (${names.map((_, i) => `$${i + 1}`).join(", ")}) on conflict do nothing returning 1`,
+        values,
+      );
+      n += inserted.length;
+    }
+    copied[table] = n;
+  }
+  return copied;
 }
