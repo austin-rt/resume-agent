@@ -21,8 +21,8 @@ const USE_WASM = process.platform === "darwin" && process.arch === "x64";
 // With memory patterns on, a model's second run of the same size takes a second full block of memory.
 const SESSION_OPTIONS = { enableMemPattern: false };
 
-/** A model takes about 3 GB for 100 texts of 512 tokens, the longest text it reads. */
-const BATCH_TOKENS = 100 * 512;
+/** On an Apple Silicon Mac a model peaks at about 4.4 GB for 100 texts of 512 tokens, the longest it reads, and 2.4 GB for 64. */
+const BATCH_TOKENS = 64 * 512;
 
 /** How many of `count` texts a model takes at once, given the longest one's tokens. Scores shift slightly with the batch. */
 function batchSize(count: number, longest: number): number {
