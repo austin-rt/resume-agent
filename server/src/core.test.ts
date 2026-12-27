@@ -356,23 +356,24 @@ test("the real models find a saved entry by its meaning", async (t) => {
 });
 
 /** Runs `call` on the models module in a process of its own, with 200 full-length `texts`, and returns its peak memory in MB. */
-function peakMegabytes(call: string): number {
-  const script = `
+async function peakMegabytes(call: string): Promise<number> {
+  const path = join(await mkdtemp(join(tmpdir(), "ra-peak-")), "peak.mjs");
+  await writeFile(path, `
     const models = await import(${JSON.stringify(new URL("./models.js", import.meta.url).href)});
     const texts = Array.from({ length: 200 }, (_, i) => ("item " + i + " checkout release ").repeat(150));
     await models.${call};
     console.log(process.resourceUsage().maxRSS / 1024);
-    process.exit();`;
-  return Number(execFileSync(process.execPath, ["--input-type=module", "-e", script], { stdio: ["ignore", "pipe", "inherit"] }).toString());
+    process.exit();`);
+  return Number(execFileSync(process.execPath, [path], { stdio: ["ignore", "pipe", "inherit"] }).toString());
 }
 
-test("ranking many long texts stays under 4 GB", () => {
-  const peak = peakMegabytes(`localReranker().score("checkout", texts)`);
+test("ranking many long texts stays under 4 GB", async () => {
+  const peak = await peakMegabytes(`localReranker().score("checkout", texts)`);
   assert.ok(peak < 4096, `took ${Math.round(peak)} MB`);
 });
 
-test("embedding many long texts stays under 4 GB", () => {
-  const peak = peakMegabytes(`localEmbedder().embed(texts, "document")`);
+test("embedding many long texts stays under 4 GB", async () => {
+  const peak = await peakMegabytes(`localEmbedder().embed(texts, "document")`);
   assert.ok(peak < 4096, `took ${Math.round(peak)} MB`);
 });
 
