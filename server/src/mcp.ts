@@ -23,6 +23,6 @@ const store = new Proxy({} as Store, {
     (...args: unknown[]) => runInChild(worker, { dbDir, method, args } satisfies StoreCall),
 });
 
-const server = new McpServer({ name: "resume-agent", version: "0.1.7" });
+const server = new McpServer({ name: "resume-agent", version: "0.1.8" });
 registerTools(server, store, home);
 await server.connect(new StdioServerTransport());
