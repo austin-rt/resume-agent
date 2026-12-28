@@ -365,7 +365,8 @@ async function peakMegabytes(call: string): Promise<number> {
     const models = await import(${JSON.stringify(new URL("./models.js", import.meta.url).href)});
     const texts = Array.from({ length: 200 }, (_, i) => ("item " + i + " checkout release ").repeat(150));
     await models.${call};
-    console.log(process.resourceUsage().maxRSS / 1024);
+    // String, since the test runner forces color under a terminal and a logged number comes back wrapped in color codes.
+    console.log(String(process.resourceUsage().maxRSS / 1024));
     process.exit();`);
   return Number(execFileSync(process.execPath, [path], { stdio: ["ignore", "pipe", "inherit"] }).toString());
 }
