@@ -1,5 +1,5 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { splitSections } from "./markdown.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -183,13 +183,36 @@ export function registerTools(server: McpServer, store: Store, outputDir: string
     },
   }, async ({ roles, today, handover_months }) => json(checkTimeline(roles, today, handover_months)));
 
+  const fileName = z.string().regex(/^[\w.-]+\.[a-z]+$/, "a plain file name with an extension");
+  const workingCopy = (application_id: string, file_name: string) => join(outputDir, "applications", application_id, file_name);
+
   server.registerTool("pdf_render", {
-    description: "Print resume or cover-letter HTML to a PDF with a local Chrome-family browser. Returns the file path.",
+    description: "Print resume or cover-letter HTML to a PDF with a local Chrome-family browser and keep it with the application in the database. Returns the path of a working copy on this machine, for uploading; the database copy is the one that lasts.",
     inputSchema: {
       html: z.string().min(1),
       file_name: z.string().regex(/^[\w.-]+\.pdf$/, "a plain file name ending in .pdf"),
       application_id: z.string().optional(),
     },
-  }, async ({ html, file_name, application_id }) =>
-    json({ path: await renderPdf(html, join(outputDir, "applications", application_id ?? "unfiled", file_name)) }));
+  }, async ({ html, file_name, application_id }) => {
+    const id = application_id ?? "unfiled";
+    const path = await renderPdf(html, workingCopy(id, file_name));
+    await store.saveDocument({ application_id: id, file_name, content_base64: (await readFile(path)).toString("base64") });
+    return json({ path, stored: { application_id: id, file_name } });
+  });
+
+  server.registerTool("document_list", {
+    description: "List the files kept with applications in the database, such as resume PDFs: application id, file name, size and date. Give application_id for one application's files.",
+    inputSchema: { application_id: z.string().optional() },
+  }, async ({ application_id }) => json(await store.listDocuments(application_id)));
+
+  server.registerTool("document_get", {
+    description: "Write a file kept with an application in the database to a working copy on this machine, for uploading or reading. Returns its path.",
+    inputSchema: { application_id: z.string(), file_name: fileName },
+  }, async ({ application_id, file_name }) => {
+    const { content_base64 } = await store.getDocument(application_id, file_name);
+    const path = workingCopy(application_id, file_name);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, Buffer.from(content_base64, "base64"));
+    return json({ path });
+  });
 }

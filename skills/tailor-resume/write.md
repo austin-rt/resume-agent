@@ -112,7 +112,7 @@ One column, no tables, text boxes, graphics, icons or skill bars. Contact detail
 
 ## Make the PDF
 
-Fill `template.html` from `resume_md` and the profile (name, contact line, education), save it as the application's `resume_html`, then call `pdf_render` with the application's id and the file name `<First>-<Last>_Resume_<Company>_<Role>.pdf`. When an application asks for Word, make a .docx from `resume_md` with whatever document tool the agent has.
+Fill `template.html` from `resume_md` and the profile (name, contact line, education), save it as the application's `resume_html`, then call `pdf_render` with the application's id and the file name `<First>-<Last>_Resume_<Company>_<Role>.pdf`. It keeps the PDF with the application in the database and returns a working copy's path for uploading. Never copy the PDF anywhere else, such as the Desktop. `document_get` writes it out again on any machine. When an application asks for Word, make a .docx from `resume_md` with whatever document tool the agent has.
 
 ## Checks
 

@@ -127,6 +127,20 @@ test("re-adding evidence with the same reference refreshes it instead of duplica
   assert.deepEqual(rows.map((r) => r.title), ["new title"]);
 });
 
+test("a document saved again under the same name replaces the first, and reads back byte for byte", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  const bytes = (b: number[]) => Buffer.from(b).toString("base64");
+  await store.saveDocument({ application_id: "a1", file_name: "resume.pdf", content_base64: bytes([1, 2, 3]) });
+  await store.saveDocument({ application_id: "a1", file_name: "resume.pdf", content_base64: bytes([0, 255, 9]) });
+  assert.equal((await store.getDocument("a1", "resume.pdf")).content_base64, bytes([0, 255, 9]));
+  assert.deepEqual((await store.listDocuments("a1")).map((d) => [d.file_name, d.bytes]), [["resume.pdf", 3]]);
+});
+
+test("reading a document that was never saved is refused", async () => {
+  const store = createStore(await openLocalDb(), fakeEmbedder, null);
+  await assert.rejects(store.getDocument("a1", "missing.pdf"), /No document missing\.pdf/);
+});
+
 test("a new application without company and role is refused", async () => {
   const store = createStore(await openLocalDb(), fakeEmbedder, null);
   await assert.rejects(store.saveApplication({ listing: "only a listing" }), /needs company and role/);

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
 import pg from "pg";
@@ -10,6 +12,18 @@ export interface Sql {
 }
 
 export const EMBEDDING_DIMS = 384;
+
+
+/** The hosted database to use, if any: RESUME_AGENT_DATABASE_URL, else the first line of `database-url` in the data folder. */
+export function databaseUrl(home: string): string | undefined {
+  const fromEnv = process.env.RESUME_AGENT_DATABASE_URL?.trim();
+  if (fromEnv) return fromEnv;
+  try {
+    return readFileSync(join(home, "database-url"), "utf8").split("\n")[0].trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export const SCHEMA = `
 create extension if not exists vector;
@@ -96,6 +110,15 @@ create table if not exists applications (
   updated_at timestamptz not null default now()
 );
 create index if not exists applications_owner on applications (owner);
+
+create table if not exists documents (
+  owner text not null,
+  application_id text not null,
+  file_name text not null,
+  content bytea not null,
+  created_at timestamptz not null default now(),
+  primary key (owner, application_id, file_name)
+);
 `;
 
 /** Opens a local PGlite database (in memory when dataDir is undefined) with the schema applied. */

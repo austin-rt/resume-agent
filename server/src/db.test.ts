@@ -2,7 +2,24 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
-import { EMBEDDING_DIMS, SCHEMA, copyDb, openRemoteDb, type Sql } from "./db.js";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { EMBEDDING_DIMS, SCHEMA, copyDb, databaseUrl, openRemoteDb, type Sql } from "./db.js";
+
+test("the hosted database comes from the environment first, then the first line of the data folder's database-url file", async (t) => {
+  const home = await mkdtemp(join(tmpdir(), "ra-url-"));
+  const saved = process.env.RESUME_AGENT_DATABASE_URL;
+  t.after(() => (saved === undefined ? delete process.env.RESUME_AGENT_DATABASE_URL : (process.env.RESUME_AGENT_DATABASE_URL = saved)));
+  delete process.env.RESUME_AGENT_DATABASE_URL;
+  assert.equal(databaseUrl(home), undefined);
+  await writeFile(join(home, "database-url"), "\n");
+  assert.equal(databaseUrl(home), undefined);
+  await writeFile(join(home, "database-url"), " postgres://file \n# a note\n");
+  assert.equal(databaseUrl(home), "postgres://file");
+  process.env.RESUME_AGENT_DATABASE_URL = "postgres://env";
+  assert.equal(databaseUrl(home), "postgres://env");
+});
 
 const memoryDb = async () => {
   const db = await PGlite.create({ extensions: { vector } });
@@ -39,6 +56,9 @@ for (const [name, open] of targets) {
       [JSON.stringify(["a", "b"])],
     );
 
+    const pdf = Buffer.from([0x25, 0x50, 0x44, 0x46, 0x00, 0xff, 0x0a]);
+    await from.query("insert into documents (owner, application_id, file_name, content) values ('local', 'a1', 'resume.pdf', $1)", [pdf]);
+
     const first = await copyDb(from, to);
     assert.equal(first.profile, 1);
     assert.equal(first.roles, 1);
@@ -46,6 +66,9 @@ for (const [name, open] of targets) {
     assert.equal(first.evidence, 1);
     const { rows: evidence } = await to.query<{ metadata: unknown }>("select metadata from evidence");
     assert.deepEqual(evidence[0].metadata, ["a", "b"]);
+    assert.equal(first.documents, 1);
+    const { rows: documents } = await to.query<{ content: Uint8Array }>("select content from documents");
+    assert.deepEqual(Buffer.from(documents[0].content), pdf);
     const { rows } = await to.query<{ id: string; tags: string[]; titles: string[]; data: unknown; embedding: string | null }>(
       `select e.id, e.tags, r.titles, p.data, e.embedding::text as embedding
        from entries e join roles r on r.id = e.role_id cross join profile p order by e.id`,
