@@ -19,8 +19,8 @@ Look at the tools this agent has right now. Never install, sign in or connect an
 | Connection | What it adds | Without it |
 |---|---|---|
 | Web search and page fetch | Finds open listings from the user's target roles and location, reads listing links, researches the company and the people to write to | The user pastes the listing and any research |
-| A Chrome-family browser (Chrome, Chromium, Edge or Brave) | Prints the PDF | The user prints the HTML from their own browser |
-| Email (a mail connector, an MCP server, or IMAP through `scripts/mail.py`) | Saves outreach notes as drafts in the user's mail, and finds recognition and outcomes for the evidence store | Notes are given in chat to paste |
+| A Chrome-family browser (Chrome, Chromium, Edge or Brave) | Prints the PDF. With a browser tool the agent can drive, it fills application forms in a window the user can see (`apply.md`) | The user prints the HTML from their own browser and fills in forms themselves |
+| Email (a mail connector, an MCP server, or IMAP through `scripts/mail.py`) | Saves outreach notes as drafts in the user's mail, reads the user's history with a person or company before a note, and finds recognition and outcomes for the evidence store | Notes are given in chat to paste |
 | Code host, issue tracker, docs or chat | Evidence of what the user built (`resume-evidence`) | The user describes their work, or attaches exports |
 | A password manager the agent supports | Lets the agent sign in to sites the user chooses, such as a job board or an email lookup service | Sign-ins stay with the user |
 
@@ -61,3 +61,4 @@ Any mailbox that takes IMAP works with `scripts/mail.py`, beside `SKILL.md`, wit
 | `mail.py code --from <sender> --since <time> [--subject <text>] [--wait <seconds>]` | Prints the code in the newest matching inbox message, such as a code a job site emails during an application |
 | `mail.py draft --to <address> --subject <text> --body-file <file>` | Saves a draft. Never sends |
 | `mail.py voice [--count 15] [--match <regex>]` | Prints the user's own words from recent sent mail, quoted replies removed |
+| `mail.py history --with <address or @domain> [--count 20]` | Prints the mail with that person or company in the inbox, sent mail and drafts, oldest first |

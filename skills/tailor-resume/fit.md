@@ -2,6 +2,8 @@
 
 The fit score measures the user's experience against the decoded listing. It decides whether to apply. The keyword coverage in `write.md` measures the resume's text and is a separate number.
 
+Every listing is scored before anything else is decided about it. That includes one the user means to hold until someone they know at the company can vouch for them: the user learns the fit before asking anyone for a favor. The order is always the listing, its fit, the resume, then the application.
+
 ## Score each item
 
 For each must-have and nice-to-have, run `library_search` with one query for that item, filtered to confirmed entries, and read the top hits with `library_get`. Score it:
@@ -20,14 +22,14 @@ Hidden-signal fit: score the three to five strongest signals 1 (clear match), 0.
 
 Caps: one must-have at 0 caps the fit at 75%. Two or more cap it at 55%. A gate they cannot pass (a required degree, clearance or license) caps it at 35%.
 
-Report it as a range of about plus or minus 5 points. 80% and above is already strong; above 90% is rare.
+Report it as one whole-number percentage, never a range, wherever it is saved or shown. 80% and above is already strong. Above 90% is rare.
 
 | Fit | Band | Meaning |
 |---|---|---|
 | 85% and up | direct fit | apply, light tailoring |
-| 70 to 85% | strong | tailor, and a referral helps a lot |
-| 55 to 70% | medium | one or two clear gaps to address |
-| 40 to 55% | weak | only if the opportunity is worth the stretch |
+| 70 to 84% | strong | tailor, and a referral helps a lot |
+| 55 to 69% | medium | one or two clear gaps to address |
+| 40 to 54% | weak | only if the opportunity is worth the stretch |
 | under 40% | no match | skip unless there is a strong referral |
 
 ## Strengths, gaps, risks
