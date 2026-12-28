@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -139,6 +139,12 @@ test("a document saved again under the same name replaces the first, and reads b
 test("reading a document that was never saved is refused", async () => {
   const store = createStore(await openLocalDb(), fakeEmbedder, null);
   await assert.rejects(store.getDocument("a1", "missing.pdf"), /No document missing\.pdf/);
+});
+
+test("npx with only the package name starts the MCP server, whatever other commands the package adds", async () => {
+  // npx runs the bin named after the unscoped package when a package has several.
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(pkg.bin[pkg.name.split("/").pop()], "dist/mcp.js");
 });
 
 test("a new application without company and role is refused", async () => {
