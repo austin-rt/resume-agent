@@ -24,7 +24,8 @@ The `resume-agent` MCP server holds everything. Never keep the library in a file
 | `library_save` | Draft or confirmed entries |
 | `application_save`, `application_get`, `application_list` | One record per application, and the tracker |
 | `timeline_check` | Gaps and crowding in the roles a resume shows |
-| `pdf_render` | The PDF |
+| `pdf_render` | The PDF, kept with the application in the database |
+| `document_list`, `document_get` | The files kept with applications, and a working copy of one on this machine |
 
 `scripts/mail.py`, beside this file, reads and writes the user's mail over IMAP when they set it up (`setup.md`, Email over IMAP): a code a job site emails, outreach drafts, and their sent mail as a voice sample. It never sends.
 

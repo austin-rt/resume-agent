@@ -271,6 +271,34 @@ export function createStore(sql: Sql, embedder: Embedder, reranker: Reranker | n
       );
       return rows;
     },
+
+    /** Keeps a file made for an application, such as its resume PDF, in the database; a second save of the same name replaces it. */
+    async saveDocument(doc: { application_id: string; file_name: string; content_base64: string }) {
+      await sql.query(
+        `insert into documents (owner, application_id, file_name, content) values ($1, $2, $3, $4)
+         on conflict (owner, application_id, file_name) do update set content = excluded.content, created_at = now()`,
+        [owner, doc.application_id, doc.file_name, Buffer.from(doc.content_base64, "base64")],
+      );
+      return { application_id: doc.application_id, file_name: doc.file_name };
+    },
+
+    async getDocument(application_id: string, file_name: string) {
+      const { rows } = await sql.query<{ content: Uint8Array }>(
+        "select content from documents where owner = $1 and application_id = $2 and file_name = $3",
+        [owner, application_id, file_name],
+      );
+      if (!rows[0]) throw new Error(`No document ${file_name} for application ${application_id}`);
+      return { file_name, content_base64: Buffer.from(rows[0].content).toString("base64") };
+    },
+
+    async listDocuments(application_id?: string) {
+      const { rows } = await sql.query(
+        `select application_id, file_name, octet_length(content) as bytes, created_at from documents
+         where owner = $1 and ($2::text is null or application_id = $2) order by created_at desc`,
+        [owner, application_id ?? null],
+      );
+      return rows;
+    },
   };
 }
 

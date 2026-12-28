@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { copyDb, openLocalDb, openRemoteDb } from "./db.js";
+import { copyDb, databaseUrl, openLocalDb, openRemoteDb } from "./db.js";
 
-// Copies the local library into the hosted database named by RESUME_AGENT_DATABASE_URL (README, Storage).
-const url = process.env.RESUME_AGENT_DATABASE_URL?.trim();
+// Copies the local library into the hosted database (README, Storage).
+const home = process.env.RESUME_AGENT_HOME ?? join(homedir(), ".resume-agent");
+const url = databaseUrl(home);
 if (!url) {
-  console.error("Set RESUME_AGENT_DATABASE_URL to the hosted Postgres to copy into.");
+  console.error(`Set RESUME_AGENT_DATABASE_URL, or put the connection string in ${join(home, "database-url")}.`);
   process.exit(1);
 }
-const home = process.env.RESUME_AGENT_HOME ?? join(homedir(), ".resume-agent");
 const from = await openLocalDb(join(home, "db"));
 const to = await openRemoteDb(url);
 try {
