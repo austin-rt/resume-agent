@@ -21,6 +21,7 @@ Look at the tools this agent has right now. Never install, sign in or connect an
 | Web search and page fetch | Finds open listings from the user's target roles and location, reads listing links, researches the company and the people to write to | The user pastes the listing and any research |
 | A Chrome-family browser (Chrome, Chromium, Edge or Brave) | Prints the PDF. With a browser tool the agent can drive, it fills application forms in a window the user can see (`apply.md`) | The user prints the HTML from their own browser and fills in forms themselves |
 | Email (a mail connector, an MCP server, or IMAP through `scripts/mail.py`) | Saves outreach notes as drafts in the user's mail, reads the user's history with a person or company before a note, and finds recognition and outcomes for the evidence store | Notes are given in chat to paste |
+| Documents (Google Docs through a connector, or the Google Drive API) | Writes interview prep as a document the user can open and mark up on any device (`prep.md`) | The prep is a markdown file |
 | Code host, issue tracker, docs or chat | Evidence of what the user built (`resume-evidence`) | The user describes their work, or attaches exports |
 | A password manager the agent supports | Lets the agent sign in to sites the user chooses, such as a job board or an email lookup service | Sign-ins stay with the user |
 
