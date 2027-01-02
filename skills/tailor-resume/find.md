@@ -31,7 +31,7 @@ A fact the posting leaves out, such as pay, is shown as "not stated" and never g
 
 ## 4. Score the fit
 
-Score each one left as `fit.md` says, on its must-haves and its gates, with the caps. Leave out the nice-to-haves and hidden signals, and call the result a quick fit, since the full score comes after the listing is decoded. Give it as a range.
+Score each one left as `fit.md` says, on its must-haves and its gates, with the caps. Leave out the nice-to-haves and hidden signals, and call the result a quick fit, since the full score comes after the listing is decoded. Give it as one number, never a range.
 
 ## 5. Show the best five
 
@@ -43,5 +43,6 @@ For each: the company and role linked to the posting, the quick fit, the pay, wh
 
 - **The user picks one:** it becomes the listing in step 1 of `SKILL.md`, and the steps run from there. Nothing is saved to the tracker before that.
 - **The user picks several:** run them as a batch (`SKILL.md`, Batch of listings).
+- **The user holds one** to ask someone they know at the company first: decode and score it now (`SKILL.md`, steps 1 to 3), and save the fit and the reason for the hold to the application, so the user knows the fit before they ask.
 - **The user turns one down:** save it with `application_save`, status `closed`, with the verdict "Passed" and their reason, so it is not offered again. A pass is not a rejection by the company. When the reason would rule out other listings too, offer to save it as a preference.
 - **The user wants more:** search again, leaving out what was already shown.

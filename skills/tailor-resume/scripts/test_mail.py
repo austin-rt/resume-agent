@@ -1,6 +1,41 @@
 import unittest
+from email.message import EmailMessage
 
-from mail import find_code, mailbox, own_words, parse_since
+from mail import find_code, history_criteria, mailbox, own_words, parse_since, readable_text, sent_at
+
+
+def message(plain=None, html=None, date=None):
+    msg = EmailMessage()
+    if date:
+        msg['Date'] = date
+    if plain is not None:
+        msg.set_content(plain)
+    if html is not None:
+        if plain is None:
+            msg.set_content(html, subtype='html')
+        else:
+            msg.add_alternative(html, subtype='html')
+    return msg
+
+
+class History(unittest.TestCase):
+    def test_matches_from_to_and_cc(self):
+        self.assertEqual(history_criteria('@fieldline.com'),
+                         ['OR', 'OR', 'FROM', '"@fieldline.com"', 'TO', '"@fieldline.com"', 'CC', '"@fieldline.com"'])
+
+    def test_drops_quotes_that_would_break_the_search(self):
+        self.assertIn('"dana@x.com"', history_criteria('dana"@x.com'))
+
+    def test_prefers_the_plain_body(self):
+        self.assertEqual(readable_text(message(plain='Plain words\n', html='<p>Other words</p>')).strip(), 'Plain words')
+
+    def test_strips_markup_from_an_html_only_body(self):
+        text = readable_text(message(html='<style>p{color:red}</style><p>Thanks for <b>writing</b></p>'))
+        self.assertEqual(' '.join(text.split()), 'Thanks for writing')
+
+    def test_sorts_a_message_with_no_date_first(self):
+        self.assertEqual(sent_at(message(plain='x')), 0)
+        self.assertEqual(sent_at(message(plain='x', date='Thu, 01 Jan 2026 00:00:00 +0000')), 1767225600)
 
 
 class FindCode(unittest.TestCase):

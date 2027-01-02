@@ -4,7 +4,9 @@ Submitting the application is not the last step. Once the user has applied, they
 
 ## Who
 
-Write to all three, every time.
+Three people per company, not per listing. A second listing at a company already written to is covered by the notes that went out for the first, and gets no new ones.
+
+Before drafting, find what already exists for the company: the notes of every application there (`application_list`, then `application_get`), and the user's drafts and sent mail to its domain (`scripts/mail.py history --with @<domain>` where mail is set up). Draft only enough to bring the company to three, one for each of these:
 
 1. **The highest-level person the user can reach.** At a startup, the founder or CEO. At a larger company, the most senior leader over the role's part of the business: a CTO, a VP, the head of a product line.
 2. **The person who would manage the role.** The hiring manager, team lead, engineering manager, head of the discipline, or the product lead the role works for.
@@ -20,6 +22,10 @@ Email is the default. A professional network's message is for when no address ca
 - **The check.** Some mail apps show a name or photo when a known address is typed into an unsent draft. Where the user's mail does, that confirms a real account, and a blank proves nothing either way. Discard the draft afterwards. Never add anyone as a calendar guest, since that sends an invite.
 - **Accept-all domains.** Some domains accept mail for every address, so verifier services report any guess as valid and a wrong guess never bounces. Tell the user when a domain is one.
 - An address no source or check confirms is labeled a guess, and the user decides whether to use it.
+
+## Check the history with each person
+
+Before writing to anyone, read what the user and that person have already said to each other: `scripts/mail.py history --with <address>`, the notes of earlier applications, and any other channel the user has connected. Someone the user asked before is still written to. The note opens by acknowledging the earlier exchange and asks something new, never a question already asked.
 
 ## Research before writing
 
@@ -107,6 +113,17 @@ The peer owes the user nothing and decides nothing. What they know that no one e
 >
 > Sam
 
+## Someone the user knows
+
+A friend or connection at the company can be written to once the listing's fit is scored (`fit.md`), before or after applying. The first message to them:
+
+- Asks how they like working there and what the team is like.
+- Says up front that the user is asking a few people at the company.
+- Asks for no referral or introduction yet.
+- Names at most two roles, the top two by fit, when several are open there. Each person gets one message, however many roles are open.
+
+Several people the user knows at one company each get their own wording.
+
 ## Sending
 
 Every note is a draft until the user says to send that note. With a mail connection, save it as a draft in the user's mail: over IMAP, `scripts/mail.py draft --to <address> --subject <subject> --body-file <file>`, which replaces an earlier draft with the same address and subject. Without one, give it in the chat to paste. Nothing is sent, posted or requested on their behalf without that go, since a message to a person cannot be taken back. Work on one note at a time with the user. The top person's note names the other two, so theirs go out within a few days of it.
@@ -117,4 +134,4 @@ When a week passes with no reply, one short follow-up adds something new: anothe
 
 ## Log it
 
-Save each note to the application's notes with the person, their role and its source, the channel, the date sent, any reply, and the follow-up date.
+Save each note to the application's notes with the person, their role and its source, the channel, the date sent, any reply, and the follow-up date. A note that covers several listings at the company is logged on each of their applications.
